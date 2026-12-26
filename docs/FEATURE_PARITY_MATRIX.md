@@ -67,7 +67,7 @@ What DrawCraft can do compared with what the public pages say about painting pro
 | Time-lapse of the drawing | 7 | The history has the data only while the program runs |
 | PSD, OpenRaster, PDF, brush files of other programs | 8 | Will not be called compatible before it was tested with real files |
 | macOS, Linux, iPad, Android | 9 | |
-| Installer, signature, other languages | 10 | |
+| Signature of the installer, other languages | 10 | The installer itself is done, see `installer.iss` |
 | Cloud, sharing, comments, live streams | – | Needs a service; the program works without one |
 | Plugins | – | |
 | Generated pictures | – | |

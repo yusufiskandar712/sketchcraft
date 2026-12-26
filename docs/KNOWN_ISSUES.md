@@ -25,3 +25,7 @@ Numbers are in [PERFORMANCE_BENCHMARKS.md](PERFORMANCE_BENCHMARKS.md). On a lapt
 - Brushes of 200 pixels and more, and mixer brushes of 100 pixels, are slower than the screen.
 - Transforming a full layer shows about three pictures per second. The result is not affected.
 - While the mouse moves, one processor thread is busy.
+
+## Folder for drawings
+
+The default is `Documents\DrawCraft` in the folder of the user. When OneDrive has moved the Documents folder, Windows Explorer shows another Documents folder than the one DrawCraft uses. The home screen names the real folder, and Settings can change it.

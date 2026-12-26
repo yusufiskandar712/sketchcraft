@@ -27,7 +27,7 @@ Undo, saving in the background, the state before a live stroke and recovery copi
 
 | Decision | Why | What it costs |
 | --- | --- | --- |
-| Rust, egui, one program file | Asked for Rust; one code base for later platforms; no installer needed | egui looks different from native Windows controls |
+| Rust, egui, one program file | Asked for Rust; one code base for later platforms; the installer only has to copy it | egui looks different from native Windows controls |
 | Compositing on the processor | The same result on every computer, testable, fast enough with tiles on the test computer | Very large brushes on many layers are slower than on a graphics card |
 | OpenGL (`glow`) to show pictures | Works on old integrated graphics | No compute shaders. Changing to `wgpu` touches only the start of the program, because the canvas uses plain textures |
 | Undo by snapshots | One mechanism, tested once, works for everything | Memory; limited by a setting |

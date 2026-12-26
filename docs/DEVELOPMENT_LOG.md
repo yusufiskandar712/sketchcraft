@@ -2,6 +2,12 @@
 
 What was built, what was tested and what the tests found. Newest first. Only results that were really seen are written here.
 
+## 2026-12-26: installer
+
+`installer.sh` makes one setup file of 7.5 MB with Inno Setup 6.7.3. All license texts of the libraries come along in `LICENSES.txt`.
+
+Tested on the development computer with Windows 11, by a script: install, open a drawing by its file type, install over it, remove. While the program runs, setup and removal refuse and change nothing. After removal no file, shortcut or registry entry of the program was left, and drawings were still there. Not tested: another computer, Windows 10, clicking through all pages of the setup by hand.
+
 ## 2026-12-26: new program icon
 
 A penguin replaces the drawn D: in the window, the task bar, the home screen and the About page. The program file has an icon in Windows Explorer now, it had none before. A new test asks Windows for each size of it. All 121 tests passed.

@@ -557,7 +557,7 @@ fn about(ui: &mut Ui) {
     ui.label("A program for drawing and painting. Written from scratch in Rust, under the MIT license.");
     ui.label("DrawCraft is not made by Adobe and has nothing to do with Adobe. It contains no code, brushes, symbols or pictures of other painting programs.");
     ui.label(
-        "Made with egui, image, rayon and other open libraries. Their licenses are in docs/DEPENDENCY_LICENSES.md.",
+        "Made with egui, image, rayon and other open libraries. Their licenses are in LICENSES.txt, next to the program.",
     );
     hint(ui, &format!("Settings: {}", crate::settings::folder().display()));
 }

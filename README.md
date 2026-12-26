@@ -27,7 +27,9 @@ The program is one file, `target/release/drawcraft.exe`. It can also open files:
 
 Drawings are stored in `Documents\DrawCraft` (Settings > Folder for drawings), settings in `%APPDATA%\DrawCraft`. To keep everything in another place, set the environment variable `DRAWCRAFT_HOME` to a folder.
 
-The scripts `test.sh`, `check.sh`, `capture.sh` and `licenses.sh` are for Git Bash and set the paths of the Rust installation on the computer where DrawCraft is made. On other computers use `cargo test` directly.
+The installer: `./installer.sh` builds the program and writes `dist/DrawCraft-<version>-setup.exe`. It needs [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 in `D:\Rust\InnoSetup`. The setup needs no administrator rights, adds DrawCraft to the start menu and opens `.drawcraft` files with it. Removing the program keeps all drawings and settings. The setup is not signed, so Windows warns about an unknown publisher.
+
+The scripts `test.sh`, `check.sh`, `capture.sh`, `licenses.sh` and `installer.sh` are for Git Bash and set the paths of the Rust installation on the computer where DrawCraft is made. On other computers use `cargo test` directly.
 
 ## First steps
 

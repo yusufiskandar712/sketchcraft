@@ -13,6 +13,6 @@
 | 7 | Frames, onion skin, paths, video export | Open |
 | 8 | PSD, OpenRaster, PDF; brush import from other formats | Open. OpenRaster first, because its description is public |
 | 9 | macOS, Linux, tablets | Open. The engine has no Windows code; the app has little |
-| 10 | Installer, signing, translations, user guide | Open |
+| 10 | Installer, signing, translations, user guide | Installer done, the rest open |
 
 Order of the next work: perspective guides and text (needs no new engine), then `wgpu` as the base for phase 5, then vector layers.

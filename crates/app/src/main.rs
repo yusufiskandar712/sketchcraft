@@ -35,6 +35,8 @@ fn main() -> eframe::Result {
     {
         return capture(folder.clone());
     }
+    #[cfg(windows)]
+    tell_installer();
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_title("DrawCraft")
@@ -53,6 +55,19 @@ fn main() -> eframe::Result {
             Ok(Box::new(app))
         }),
     )
+}
+
+/// The installer looks for this name, so it never replaces or removes a program that has a drawing open.
+#[cfg(windows)]
+fn tell_installer() {
+    use std::ffi::c_void;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn CreateMutexW(security: *const c_void, owned: i32, name: *const u16) -> *mut c_void;
+    }
+    let name: Vec<u16> = "DrawCraft.Running\0".encode_utf16().collect();
+    // Windows removes the name when the program ends.
+    unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
 }
 
 /// A window that nobody sees, for pictures of the program.

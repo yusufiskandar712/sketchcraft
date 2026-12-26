@@ -12,3 +12,4 @@ First version.
 - `.drawcraft` files with checksums, recovery copies.
 - Import and export of common picture formats.
 - A penguin as the program icon, also on the program file.
+- An installer for one user, with start menu, `.drawcraft` file type and removal.
