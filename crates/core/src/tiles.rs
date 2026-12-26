@@ -96,7 +96,7 @@ impl<P: Copy + PartialEq + Send + Sync> TileMap<P> {
     pub fn bounds(&self) -> IRect {
         let each = self.tiles.par_iter().map(|(k, t)| {
             let (r, mut b) = (tile_rect(*k), IRect::EMPTY);
-            for (y, row) in t.chunks_exact(TILE as usize).enumerate() {
+            for (y, row) in t.as_chunks::<{ TILE as usize }>().0.iter().enumerate() {
                 let first = row.iter().position(|p| *p != self.blank);
                 let last = row.iter().rposition(|p| *p != self.blank);
                 if let (Some(first), Some(last)) = (first, last) {

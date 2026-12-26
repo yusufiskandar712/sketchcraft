@@ -39,7 +39,7 @@ impl Frame {
     pub fn scale(&self) -> f32 {
         self.view.zoom / self.dense
     }
-    pub fn to_screen(&self, p: P2) -> Pos2 {
+    pub fn to_screen(self, p: P2) -> Pos2 {
         let mut d = p - self.view.center;
         if self.view.mirror {
             d.x = -d.x;
@@ -47,7 +47,7 @@ impl Frame {
         let d = d.rot(self.view.angle) * self.scale();
         self.rect.center() + egui::vec2(d.x, d.y)
     }
-    pub fn to_doc(&self, p: Pos2) -> P2 {
+    pub fn to_doc(self, p: Pos2) -> P2 {
         let d = p - self.rect.center();
         let mut d = (p2(d.x, d.y) * (1.0 / self.scale())).rot(-self.view.angle);
         if self.view.mirror {
@@ -100,6 +100,9 @@ pub struct Thumbs {
     pub mask: Option<TextureHandle>,
 }
 
+/// The lines around a selection.
+type Outline = Arc<Vec<Vec<P2>>>;
+
 pub struct Session {
     pub id: u64,
     pub editor: Editor,
@@ -120,7 +123,7 @@ pub struct Session {
     tiles: HashMap<Spot, ViewTile>,
     pub thumbs: HashMap<LayerId, Thumbs>,
     thumbs_of: Option<u64>,
-    outline: Option<(Arc<Mask>, Arc<Vec<Vec<P2>>>)>,
+    outline: Option<(Arc<Mask>, Outline)>,
     frame: u64,
 }
 
@@ -284,7 +287,7 @@ impl Session {
     }
 
     /// The edge of the selection as lines, until the selection changes.
-    pub fn outline(&mut self) -> Option<Arc<Vec<Vec<P2>>>> {
+    pub fn outline(&mut self) -> Option<Outline> {
         let mask = self.editor.state().selection.as_ref()?;
         if self.outline.as_ref().is_none_or(|(m, _)| !Arc::ptr_eq(m, mask)) {
             self.outline = Some((mask.clone(), Arc::new(mask.outline())));

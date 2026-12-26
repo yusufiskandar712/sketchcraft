@@ -49,10 +49,11 @@ impl BrushPanel {
         let dark = ctx.theme() == egui::Theme::Dark;
         // The size in use does not change the picture, so it must not be made again for it.
         let shown = Brush { size: b.size.min(30.0), name: String::new(), smoothing: 0.0, opacity: 1.0, ..b.clone() };
-        if let Some((old, d, t)) = self.pictures.get(key) {
-            if *old == shown && *d == dark {
-                return t.clone();
-            }
+        if let Some((old, d, t)) = self.pictures.get(key)
+            && *old == shown
+            && *d == dark
+        {
+            return t.clone();
         }
         let [w, h] = PICTURE;
         let px = preview(&shown, if dark { [0.92; 3] } else { [0.12; 3] }, w, h);
@@ -188,7 +189,7 @@ impl App {
                 self.brushes.insert(i + 1, copy);
             }
             if entry(ui, "Export", "") {
-                self.export_brushes(&[b.clone()], &b.name);
+                self.export_brushes(std::slice::from_ref(&b), &b.name);
             }
             if entry(ui, "Delete", "") {
                 self.brushes.remove(i);
@@ -286,19 +287,18 @@ impl App {
                 .add_enabled(changed && place.is_some(), egui::Button::new("Update"))
                 .on_hover_text("Changes the brush in the library")
                 .clicked()
+                && let Some(i) = place
             {
-                if let Some(i) = place {
-                    self.brushes[i] = now.clone();
-                    self.tell(format!("Updated {}", now.name));
-                }
+                self.brushes[i] = now.clone();
+                self.tell(format!("Updated {}", now.name));
             }
             if ui.button("Save as new").clicked() {
                 self.keep_as_new();
             }
-            if ui.add_enabled(changed && place.is_some(), egui::Button::new("Reset")).clicked() {
-                if let Some(i) = place {
-                    *self.settings.options.brush_of(self.tool) = self.brushes[i].clone();
-                }
+            if ui.add_enabled(changed && place.is_some(), egui::Button::new("Reset")).clicked()
+                && let Some(i) = place
+            {
+                *self.settings.options.brush_of(self.tool) = self.brushes[i].clone();
             }
         });
         let tool = self.tool;

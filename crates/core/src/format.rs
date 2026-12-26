@@ -328,9 +328,9 @@ mod tests {
         let mut rng = Rng(1);
         d.layers[0].pixels_mut().unwrap().update(keys_in(IRect::new(0, 0, 300, 200)), |k, t| {
             let r = tile_rect(k);
-            for i in 0..AREA {
+            for (i, p) in t.iter_mut().enumerate() {
                 let a = ((r.x0 + i as i32) * 97 % 65536) as u16;
-                t[i] = [a / 2, a / 3, a, a];
+                *p = [a / 2, a / 3, a, a];
             }
         });
         let mut inner = d.raster("inner");
@@ -403,7 +403,7 @@ mod tests {
                 let i = rng.next_u64() as usize % bad.len();
                 bad[i] = rng.next_u64() as u8;
             }
-            if rng.next_u64() % 3 == 0 {
+            if rng.next_u64().is_multiple_of(3) {
                 bad.truncate(rng.next_u64() as usize % bad.len());
             }
             let _ = from_bytes(&bad);

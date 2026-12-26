@@ -217,10 +217,10 @@ impl App {
         let r = ui.add_sized(vec2(74.0, 26.0), egui::Button::new(text).fill(egui::Color32::TRANSPARENT));
         egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_width(236.0);
-            if Bar::percent("Zoom").range(ZOOM).curve(4.0).show(ui, &mut zoom).changed() {
-                if let Some(s) = self.session_mut() {
-                    s.view.zoom = zoom;
-                }
+            if Bar::percent("Zoom").range(ZOOM).curve(4.0).show(ui, &mut zoom).changed()
+                && let Some(s) = self.session_mut()
+            {
+                s.view.zoom = zoom;
             }
             for c in [Command::Fit, Command::FullSize, Command::MirrorView, Command::ResetRotation] {
                 if entry(ui, c.name(), self.shortcuts.text(c)) {
@@ -496,10 +496,10 @@ impl App {
                 if ui.button("Flip top to bottom").clicked() {
                     self.turn_box(Turn::FlipVertical);
                 }
-                if ui.button("Reset").clicked() {
-                    if let Some(b) = self.frame_box {
-                        self.set_box(b.from.corners());
-                    }
+                if ui.button("Reset").clicked()
+                    && let Some(b) = self.frame_box
+                {
+                    self.set_box(b.from.corners());
                 }
                 self.keep_or_not(ui);
             }

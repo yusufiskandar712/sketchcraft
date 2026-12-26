@@ -530,10 +530,10 @@ impl App {
                     // A control that has the focus keeps the keys it needs.
                     let taken =
                         ctx.memory(|m| m.focused()).is_some() && matches!(key, Key::Tab | Key::Enter | Key::Space);
-                    if let (Some(c), false) = (self.shortcuts.find(modifiers, key), taken) {
-                        if !repeat || c.repeats() {
-                            self.run(ctx, c);
-                        }
+                    if let (Some(c), false) = (self.shortcuts.find(modifiers, key), taken)
+                        && (!repeat || c.repeats())
+                    {
+                        self.run(ctx, c);
                     }
                 }
                 Event::Copy | Event::Cut if !typing && self.dialog.is_none() => {

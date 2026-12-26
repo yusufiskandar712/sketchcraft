@@ -191,12 +191,12 @@ fn strip(doc: &Document, level: u32, part: IRect, out: &mut [u8]) {
             s[4] += 1.0;
         });
     }
-    for (i, (s, o)) in sum.iter().zip(out.chunks_exact_mut(4)).enumerate() {
+    for (i, (s, o)) in sum.iter().zip(out.as_chunks_mut::<4>().0).enumerate() {
         if s[4] == 0.0 {
             continue;
         }
         let (x, y) = ((i % width) as i32 + part.x0, (i / width) as i32 + part.y0);
-        let behind = CHECKER[((x >> 3) + (y >> 3) & 1) as usize] * (1.0 - s[3] / s[4]);
+        let behind = CHECKER[(((x >> 3) + (y >> 3)) & 1) as usize] * (1.0 - s[3] / s[4]);
         for c in 0..3 {
             o[c] = ((s[c] / s[4] + behind).min(1.0) * 255.0 + 0.5) as u8;
         }

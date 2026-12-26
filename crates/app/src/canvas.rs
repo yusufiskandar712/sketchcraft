@@ -354,16 +354,16 @@ impl App {
                     Duty::Button => self.input.hold = Hold::None,
                     _ => {}
                 }
-                if !self.input.touches.values().any(|t| t.role == Duty::Move) {
-                    if let Some((fingers, began, moved)) = self.input.taps.take() {
-                        if !moved && t - began < 0.35 {
-                            match fingers {
-                                2 => self.run(ui.ctx(), Command::Undo),
-                                3 => self.run(ui.ctx(), Command::Redo),
-                                4 => self.run(ui.ctx(), Command::HidePanels),
-                                _ => {}
-                            }
-                        }
+                if !self.input.touches.values().any(|t| t.role == Duty::Move)
+                    && let Some((fingers, began, moved)) = self.input.taps.take()
+                    && !moved
+                    && t - began < 0.35
+                {
+                    match fingers {
+                        2 => self.run(ui.ctx(), Command::Undo),
+                        3 => self.run(ui.ctx(), Command::Redo),
+                        4 => self.run(ui.ctx(), Command::HidePanels),
+                        _ => {}
                     }
                 }
             }

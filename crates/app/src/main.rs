@@ -28,10 +28,10 @@ use std::path::PathBuf;
 fn main() -> eframe::Result {
     let files: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     #[cfg(debug_assertions)]
-    if let [first, folder] = &files[..] {
-        if first.as_os_str() == "--capture" {
-            return capture(folder.clone());
-        }
+    if let [first, folder] = &files[..]
+        && first.as_os_str() == "--capture"
+    {
+        return capture(folder.clone());
     }
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()

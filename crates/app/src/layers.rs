@@ -129,10 +129,10 @@ impl App {
             self.edit(|s| s.editor.set_props(id, name, merge, |old| *old = p));
         }
         // The next drag of the bar is another step.
-        if ui.input(|i| i.pointer.any_released()) {
-            if let Some(s) = self.session_mut() {
-                s.editor.seal();
-            }
+        if ui.input(|i| i.pointer.any_released())
+            && let Some(s) = self.session_mut()
+        {
+            s.editor.seal();
         }
     }
 
@@ -181,12 +181,11 @@ impl App {
         if row.group {
             let caret = square(x, 18.0);
             let closed = self.session().is_some_and(|s| s.closed.contains(&row.id));
-            if button(ui, caret, "caret", format!("Open {name}"), Some(!closed)).clicked() {
-                if let Some(s) = self.session_mut() {
-                    if !s.closed.remove(&row.id) {
-                        s.closed.insert(row.id);
-                    }
-                }
+            if button(ui, caret, "caret", format!("Open {name}"), Some(!closed)).clicked()
+                && let Some(s) = self.session_mut()
+                && !s.closed.remove(&row.id)
+            {
+                s.closed.insert(row.id);
             }
             icons::paint(&painter, caret.shrink(1.0), if closed { Icon::Right } else { Icon::Down }, weak);
             x += 19.0;
@@ -284,15 +283,15 @@ impl App {
         }
         r.context_menu(|ui| self.layer_menu(ui));
         r.dnd_set_drag_payload(row.id);
-        if r.dragged() {
-            if let Some(at) = ui.ctx().pointer_latest_pos() {
-                let top = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, Id::unique("dragged layer")));
-                let font = egui::TextStyle::Body.resolve(ui.style());
-                let galley = top.layout_no_wrap(name.clone(), font, p.text);
-                let back = Rect::from_min_size(at + vec2(12.0, 4.0), galley.size() + vec2(16.0, 8.0));
-                top.rect(back, 6.0, p.raised, Stroke::new(1.0, p.accent), StrokeKind::Inside);
-                top.galley(back.min + vec2(8.0, 4.0), galley, p.text);
-            }
+        if r.dragged()
+            && let Some(at) = ui.ctx().pointer_latest_pos()
+        {
+            let top = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, Id::unique("dragged layer")));
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            let galley = top.layout_no_wrap(name.clone(), font, p.text);
+            let back = Rect::from_min_size(at + vec2(12.0, 4.0), galley.size() + vec2(16.0, 8.0));
+            top.rect(back, 6.0, p.raised, Stroke::new(1.0, p.accent), StrokeKind::Inside);
+            top.galley(back.min + vec2(8.0, 4.0), galley, p.text);
         }
         if let (Some(dragged), Some(at)) = (r.dnd_hover_payload::<LayerId>(), ui.ctx().pointer_latest_pos()) {
             if *dragged == row.id {
@@ -335,13 +334,13 @@ impl App {
                     s.editor.seal();
                 }
             }
-            if let Some(c) = paper {
-                if swatch(ui, c, 24.0, "Set the paper to the chosen color").clicked() {
-                    let new = self.color.rgb();
-                    self.edit(|s| s.editor.set_paper(Some(new)));
-                    if let Some(s) = self.session_mut() {
-                        s.editor.seal();
-                    }
+            if let Some(c) = paper
+                && swatch(ui, c, 24.0, "Set the paper to the chosen color").clicked()
+            {
+                let new = self.color.rgb();
+                self.edit(|s| s.editor.set_paper(Some(new)));
+                if let Some(s) = self.session_mut() {
+                    s.editor.seal();
                 }
             }
             hint(ui, if paper.is_some() { "Paper" } else { "Transparent" });

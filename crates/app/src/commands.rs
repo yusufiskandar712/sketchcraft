@@ -121,13 +121,12 @@ pub fn parse(text: &str) -> Option<KeyboardShortcut> {
             Some((w, r)) if !w.is_empty() && !r.is_empty() => (w, r),
             _ => break,
         };
-        modifiers = modifiers
-            | match word {
-                "Ctrl" => Modifiers::COMMAND,
-                "Shift" => Modifiers::SHIFT,
-                "Alt" => Modifiers::ALT,
-                _ => return None,
-            };
+        modifiers |= match word {
+            "Ctrl" => Modifiers::COMMAND,
+            "Shift" => Modifiers::SHIFT,
+            "Alt" => Modifiers::ALT,
+            _ => return None,
+        };
         rest = new;
     }
     Key::from_name(rest).map(|key| KeyboardShortcut::new(modifiers, key))

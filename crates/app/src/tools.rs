@@ -383,10 +383,10 @@ impl App {
                     let by = grid.snap(quad[0]) - quad[0];
                     quad = quad.map(|p| p + by);
                 }
-                if e.set_transform(quad, Quality::Fast) {
-                    if let Some(b) = &mut self.frame_box {
-                        b.quad = quad;
-                    }
+                if e.set_transform(quad, Quality::Fast)
+                    && let Some(b) = &mut self.frame_box
+                {
+                    b.quad = quad;
                 }
             }
             Drag::Liquify { last } => {

@@ -89,10 +89,10 @@ impl<'a> Bar<'a> {
             let field = ui.put(rect, egui::TextEdit::singleline(&mut text).id(edit).margin(vec2(8.0, 4.0)));
             if field.lost_focus() {
                 let typed = text.trim().trim_end_matches(self.unit).trim().replace(',', ".").parse::<f32>();
-                if let (Ok(v), false) = (typed, ui.input(|i| i.key_pressed(egui::Key::Escape))) {
-                    if v.is_finite() {
-                        *value = (v / self.scale).clamp(lo, hi);
-                    }
+                if let (Ok(v), false) = (typed, ui.input(|i| i.key_pressed(egui::Key::Escape)))
+                    && v.is_finite()
+                {
+                    *value = (v / self.scale).clamp(lo, hi);
                 }
                 ui.data_mut(|d| d.remove_temp::<String>(edit));
             } else {

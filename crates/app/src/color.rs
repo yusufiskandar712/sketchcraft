@@ -120,10 +120,10 @@ impl App {
         let mut text = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| hex(self.color.rgb()));
         let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(62.0).char_limit(9));
         r.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, "Color code"));
-        if r.changed() {
-            if let Some(c) = parse_hex(&text) {
-                self.color = Hsv::from_rgb(c, self.color);
-            }
+        if r.changed()
+            && let Some(c) = parse_hex(&text)
+        {
+            self.color = Hsv::from_rgb(c, self.color);
         }
         // Asked outside: both need the lock of the context.
         let typing = r.has_focus();

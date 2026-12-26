@@ -62,18 +62,19 @@ impl Home {
             const H: usize = 150;
             let mut out = vec![[0.043f32, 0.24, 0.2]; W * H];
             let all = brushes();
-            let strokes: [(&str, f32, [f32; 3], usize, usize, usize, usize); 9] = [
-                ("Flat gouache", 90.0, [0.05, 0.42, 0.35], 0, 10, 760, 130),
-                ("Willow stick", 80.0, [0.17, 0.71, 0.59], 420, 0, 640, 110),
-                ("Loaded filbert", 60.0, [0.95, 0.77, 0.42], 640, 40, 520, 100),
-                ("Dry ink", 46.0, [0.91, 0.54, 0.29], 760, 0, 430, 80),
-                ("Brush pen", 26.0, [0.95, 0.96, 0.94], 700, 60, 460, 70),
-                ("Studio liner", 7.0, [0.95, 0.96, 0.94], 520, 96, 520, 46),
-                ("Coarse spray", 80.0, [0.95, 0.77, 0.42], 860, 10, 330, 130),
-                ("Falling leaves", 24.0, [0.61, 0.83, 0.69], 560, 0, 600, 90),
-                ("Soft pastel", 60.0, [0.78, 0.27, 0.18], 960, 60, 230, 90),
+            // Brush, size, color, and the place: left, top, width, height.
+            let strokes: [(&str, f32, [f32; 3], [usize; 4]); 9] = [
+                ("Flat gouache", 90.0, [0.05, 0.42, 0.35], [0, 10, 760, 130]),
+                ("Willow stick", 80.0, [0.17, 0.71, 0.59], [420, 0, 640, 110]),
+                ("Loaded filbert", 60.0, [0.95, 0.77, 0.42], [640, 40, 520, 100]),
+                ("Dry ink", 46.0, [0.91, 0.54, 0.29], [760, 0, 430, 80]),
+                ("Brush pen", 26.0, [0.95, 0.96, 0.94], [700, 60, 460, 70]),
+                ("Studio liner", 7.0, [0.95, 0.96, 0.94], [520, 96, 520, 46]),
+                ("Coarse spray", 80.0, [0.95, 0.77, 0.42], [860, 10, 330, 130]),
+                ("Falling leaves", 24.0, [0.61, 0.83, 0.69], [560, 0, 600, 90]),
+                ("Soft pastel", 60.0, [0.78, 0.27, 0.18], [960, 60, 230, 90]),
             ];
-            for (name, size, color, x0, y0, w, h) in strokes {
+            for (name, size, color, [x0, y0, w, h]) in strokes {
                 let Some(b) = all.iter().find(|b| b.name == name) else { continue };
                 let px = preview(&drawcraft_core::brush::Brush { size, ..b.clone() }, color, w as u32, h as u32);
                 for (i, p) in px.chunks(4).enumerate() {

@@ -187,7 +187,7 @@ fn png(rgba: &[u8], w: u32, h: u32, ppi: f32, deep: bool) -> Result<Vec<u8>, Str
     e.set_pixel_dims(Some(png::PixelDimensions { xppu: per_meter, yppu: per_meter, unit: png::Unit::Meter }));
     let swapped: Vec<u8>;
     let data = if deep {
-        swapped = rgba.chunks_exact(2).flat_map(|b| u16::from_ne_bytes([b[0], b[1]]).to_be_bytes()).collect();
+        swapped = rgba.as_chunks::<2>().0.iter().flat_map(|b| u16::from_ne_bytes([b[0], b[1]]).to_be_bytes()).collect();
         &swapped
     } else {
         rgba

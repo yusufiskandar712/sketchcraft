@@ -291,9 +291,8 @@ impl App {
                 let name = self.sessions.iter().find(|s| s.id == id).map(|s| s.name.clone()).unwrap_or_default();
                 ui.label(format!("{name} has changes that are not saved."));
                 let answer = save_answers(ui);
-                match answer {
-                    Some(Some(save)) => self.close_answer(id, save),
-                    Some(None) | None => {}
+                if let Some(Some(save)) = answer {
+                    self.close_answer(id, save)
                 }
                 answer.is_some()
             }

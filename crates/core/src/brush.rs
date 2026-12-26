@@ -218,7 +218,7 @@ mod tests {
     #[test]
     fn files() {
         let b = Brush { name: "A".into(), size: 80.0, tip: Tip::Chalk, ..Brush::default() };
-        assert_eq!(from_file(&to_file(&[b.clone()])).unwrap(), [b]);
+        assert_eq!(from_file(&to_file(std::slice::from_ref(&b))).unwrap(), [b]);
         let wild = r#"{"drawcraft_brushes":1,"brushes":[{"name":" ","size":1e30,"count":4000,"flow":-3}]}"#;
         let b = &from_file(wild).unwrap()[0];
         assert_eq!((b.name.as_str(), b.size, b.count, b.flow), ("Brush", MAX_SIZE, 16, 0.0));
