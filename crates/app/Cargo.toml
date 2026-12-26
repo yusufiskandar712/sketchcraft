@@ -1,0 +1,16 @@
+[package]
+name = "drawcraft"
+description = "Digital painting for the desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon = "1.11"
+drawcraft-core = { path = "../core" }
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "accesskit", "clipboard", "default_fonts", "system_fonts"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rfd = "0.18.0"
+serde.workspace = true
+serde_json.workspace = true

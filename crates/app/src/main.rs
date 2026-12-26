@@ -1,0 +1,67 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod app;
+mod brushes;
+mod canvas;
+#[cfg(debug_assertions)]
+mod capture;
+mod color;
+mod commands;
+mod dialogs;
+mod home;
+mod icons;
+mod layers;
+mod panels;
+mod session;
+mod settings;
+mod storage;
+mod theme;
+mod tools;
+#[cfg(test)]
+mod ui_tests;
+mod widgets;
+
+use app::App;
+use eframe::egui::{ViewportBuilder, vec2};
+use std::path::PathBuf;
+
+fn main() -> eframe::Result {
+    let files: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
+    #[cfg(debug_assertions)]
+    if let [first, folder] = &files[..] {
+        if first.as_os_str() == "--capture" {
+            return capture(folder.clone());
+        }
+    }
+    let options = eframe::NativeOptions {
+        viewport: ViewportBuilder::default()
+            .with_title("DrawCraft")
+            .with_icon(dialogs::window_icon())
+            .with_inner_size(vec2(1280.0, 800.0))
+            .with_min_inner_size(vec2(760.0, 480.0))
+            .with_maximized(true),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "DrawCraft",
+        options,
+        Box::new(move |cc| {
+            let mut app = App::new(&cc.egui_ctx, settings::folder());
+            files.iter().for_each(|f| app.open(f));
+            Ok(Box::new(app))
+        }),
+    )
+}
+
+/// A window that nobody sees, for pictures of the program.
+#[cfg(debug_assertions)]
+fn capture(folder: PathBuf) -> eframe::Result {
+    let viewport = ViewportBuilder::default()
+        .with_title("DrawCraft pictures")
+        .with_inner_size(vec2(1366.0, 768.0))
+        .with_position([-12000.0, -12000.0])
+        .with_active(false)
+        .with_taskbar(false);
+    let options = eframe::NativeOptions { viewport, ..Default::default() };
+    eframe::run_native("DrawCraft pictures", options, Box::new(|cc| Ok(Box::new(capture::Tour::new(&cc.egui_ctx, folder)))))
+}
