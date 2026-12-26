@@ -12,7 +12,7 @@ use drawcraft_core::precision::GridKind;
 use drawcraft_core::shapes::Shape as Form;
 use eframe::egui::{
     self, Align2, Color32, CursorIcon, Event, Id, Key, Mesh, Modifiers, MouseWheelUnit, Painter, PointerButton, Pos2,
-    Rect, Sense, Shape, Stroke, StrokeKind, TouchPhase, Ui, Vec2, WidgetInfo, Role, pos2, vec2,
+    Rect, Role, Sense, Shape, Stroke, StrokeKind, TouchPhase, Ui, Vec2, WidgetInfo, pos2, vec2,
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -286,20 +286,21 @@ impl App {
             TouchPhase::Start => {
                 // Screens without pressure report exactly one half for fingers.
                 let is_pen = force.is_some_and(|f| f > 0.0 && f != 0.5);
-                let role = if self.settings.touch_button && self.button_at(self.canvas_rect).distance(pos) < BUTTON + 6.0 {
-                    self.input.hold = Hold::First;
-                    self.input.locked = false;
-                    Duty::Button
-                } else if !free || (self.input.pen_down && !is_pen) {
-                    Duty::Nothing
-                } else if is_pen {
-                    self.stop_fingers();
-                    self.input.pen_seen = true;
-                    self.input.pen_down = true;
-                    Duty::Paint
-                } else {
-                    self.finger_down(ui, t)
-                };
+                let role =
+                    if self.settings.touch_button && self.button_at(self.canvas_rect).distance(pos) < BUTTON + 6.0 {
+                        self.input.hold = Hold::First;
+                        self.input.locked = false;
+                        Duty::Button
+                    } else if !free || (self.input.pen_down && !is_pen) {
+                        Duty::Nothing
+                    } else if is_pen {
+                        self.stop_fingers();
+                        self.input.pen_seen = true;
+                        self.input.pen_down = true;
+                        Duty::Paint
+                    } else {
+                        self.finger_down(ui, t)
+                    };
                 self.input.touches.insert(id, Touch { start: pos, at: pos, began: t, role });
                 if role == Duty::Paint {
                     self.input.hover = is_pen.then_some(pos);
@@ -454,7 +455,11 @@ impl App {
         let double = |points: Vec<Pos2>, closed: bool| {
             // Dark and light together can be seen on every picture.
             for (w, c) in [(3.0, Color32::from_black_alpha(150)), (1.2, Color32::WHITE)] {
-                let line = if closed { Shape::closed_line(points.clone(), Stroke::new(w, c)) } else { Shape::line(points.clone(), Stroke::new(w, c)) };
+                let line = if closed {
+                    Shape::closed_line(points.clone(), Stroke::new(w, c))
+                } else {
+                    Shape::line(points.clone(), Stroke::new(w, c))
+                };
                 painter.add(line);
             }
         };
@@ -494,7 +499,11 @@ impl App {
                     if options.shape == Form::Line || !options.shape_filled {
                         let stroke = Stroke::new((options.shape_width * f.scale()).max(1.0), color);
                         let closed = options.shape != Form::Line;
-                        painter.add(if closed { Shape::closed_line(points, stroke) } else { Shape::line(points, stroke) });
+                        painter.add(if closed {
+                            Shape::closed_line(points, stroke)
+                        } else {
+                            Shape::line(points, stroke)
+                        });
                     } else {
                         painter.add(fan(&points, color));
                     }
@@ -532,7 +541,11 @@ impl App {
             return;
         }
         let at = self.button_at(rect);
-        let r = ui.interact(Rect::from_center_size(at, vec2(BUTTON, BUTTON) * 2.0), Id::unique("touch button"), Sense::hover());
+        let r = ui.interact(
+            Rect::from_center_size(at, vec2(BUTTON, BUTTON) * 2.0),
+            Id::unique("touch button"),
+            Sense::hover(),
+        );
         let hold = self.input.hold;
         r.widget_info(|| WidgetInfo::selected(Role::Button, true, hold != Hold::None, "Touch button"));
         let p = theme::of(ui);
@@ -641,7 +654,14 @@ impl App {
         let ctx = ui.ctx().clone();
         let selected = self.session().is_some_and(|s| s.editor.state().selection.is_some());
         let all: &[Command] = if selected {
-            &[Command::Deselect, Command::InvertSelection, Command::Transform, Command::Clear, Command::FillColor, Command::AddMask]
+            &[
+                Command::Deselect,
+                Command::InvertSelection,
+                Command::Transform,
+                Command::Clear,
+                Command::FillColor,
+                Command::AddMask,
+            ]
         } else {
             &[Command::Undo, Command::Redo, Command::SelectAll, Command::Transform, Command::MirrorView, Command::Fit]
         };
@@ -674,7 +694,8 @@ fn grid_lines(grid: &drawcraft_core::precision::Grid, doc: IRect, f: Frame) -> V
         step *= 2.0;
     }
     let (w, h) = (doc.x1 as f32, doc.y1 as f32);
-    let mut out: Vec<(P2, P2)> = (0..=(w / step) as i32).map(|i| (p2(i as f32 * step, 0.0), p2(i as f32 * step, h))).collect();
+    let mut out: Vec<(P2, P2)> =
+        (0..=(w / step) as i32).map(|i| (p2(i as f32 * step, 0.0), p2(i as f32 * step, h))).collect();
     if grid.kind == GridKind::Square {
         out.extend((0..=(h / step) as i32).map(|i| (p2(0.0, i as f32 * step), p2(w, i as f32 * step))));
         return out;
@@ -722,7 +743,13 @@ fn ants(painter: &Painter, outline: &[Vec<P2>], f: Frame, phase: f32) {
         // Only what is in the window, so that large selections stay fast.
         for part in points.split(|p| !clip.contains(*p)).filter(|p| p.len() > 1) {
             shapes.push(Shape::line(part.to_vec(), Stroke::new(1.4, Color32::from_black_alpha(190))));
-            shapes.extend(Shape::dashed_line_with_offset(part, Stroke::new(1.4, Color32::WHITE), &[4.0], &[4.0], phase));
+            shapes.extend(Shape::dashed_line_with_offset(
+                part,
+                Stroke::new(1.4, Color32::WHITE),
+                &[4.0],
+                &[4.0],
+                phase,
+            ));
         }
         if shapes.len() > 6000 {
             break;

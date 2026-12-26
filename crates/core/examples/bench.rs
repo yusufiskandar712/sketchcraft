@@ -85,7 +85,10 @@ fn main() {
         e.set_props(id, "", false, |p| p.blend = modes[i * 2]).unwrap();
     }
     e.take_dirty();
-    println!("Drawing: {SIDE} x {SIDE}, 10 painted layers with different blend modes, {} threads\n", rayon::current_num_threads());
+    println!(
+        "Drawing: {SIDE} x {SIDE}, 10 painted layers with different blend modes, {} threads\n",
+        rayon::current_num_threads()
+    );
     println!("| What | Time |\n| --- | --- |");
     stroke(&mut e, "Frame of a stroke: Studio liner", &get("Studio liner", 12.0));
     stroke(&mut e, "Frame of a stroke: Soft round", &get("Soft round", 100.0));

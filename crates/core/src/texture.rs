@@ -17,8 +17,7 @@ pub enum Tip {
 }
 
 impl Tip {
-    pub const ALL: [Tip; 7] =
-        [Tip::Round, Tip::Square, Tip::Bristle, Tip::Chalk, Tip::Sponge, Tip::Spatter, Tip::Leaf];
+    pub const ALL: [Tip; 7] = [Tip::Round, Tip::Square, Tip::Bristle, Tip::Chalk, Tip::Sponge, Tip::Spatter, Tip::Leaf];
 
     pub fn name(self) -> &'static str {
         ["Round", "Square", "Bristle", "Chalk", "Sponge", "Spatter", "Leaf"][self as usize]
@@ -221,9 +220,7 @@ impl Surface {
                 };
                 Mips::new(n, (0..n * n).map(weave).collect())
             })),
-            Grain::Speckle => {
-                Some(SPECKLE.get_or_init(|| Mips::new(n, layered(n, &[(128, 1.0), (256, 1.4)], 31))))
-            }
+            Grain::Speckle => Some(SPECKLE.get_or_init(|| Mips::new(n, layered(n, &[(128, 1.0), (256, 1.4)], 31)))),
         };
         let scale = scale.max(0.05);
         let size = n as f32 * scale;
@@ -272,8 +269,7 @@ mod tests {
     fn grain_follows_the_strength() {
         for g in Grain::ALL {
             let s = Surface::new(g, 1.0);
-            let mean =
-                |c: f32| (0..4096).map(|i| s.takes((i % 64) as f32, (i / 64) as f32, c)).sum::<f32>() / 4096.0;
+            let mean = |c: f32| (0..4096).map(|i| s.takes((i % 64) as f32, (i / 64) as f32, c)).sum::<f32>() / 4096.0;
             assert!(mean(0.0) < 0.01, "{g:?} paints without paint: {}", mean(0.0));
             assert!(mean(0.3) < mean(0.6) && mean(0.6) < mean(1.0), "{g:?}");
             assert!(mean(1.0) > 0.7, "{g:?} {}", mean(1.0));

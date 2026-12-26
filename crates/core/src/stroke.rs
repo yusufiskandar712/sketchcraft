@@ -152,7 +152,9 @@ impl Stroke {
             self.walk(mid, last);
             self.mid = Some(last);
         }
-        if !self.printed && let Some(last) = self.last {
+        if !self.printed
+            && let Some(last) = self.last
+        {
             self.print(last);
         }
     }
@@ -177,11 +179,8 @@ impl Stroke {
         let dt = (s.t - last.t).max(0.001) as f32;
         self.speed = lerp(self.speed, d / dt, 0.35);
         let from = self.mid.expect("set together with last");
-        let to = Sample {
-            p: last.p.lerp(s.p, 0.5),
-            pressure: (last.pressure + s.pressure) / 2.0,
-            t: (last.t + s.t) / 2.0,
-        };
+        let to =
+            Sample { p: last.p.lerp(s.p, 0.5), pressure: (last.pressure + s.pressure) / 2.0, t: (last.t + s.t) / 2.0 };
         let pieces = ((from.p.dist(last.p) + last.p.dist(to.p)) / 2.0).ceil().clamp(1.0, 32.0) as i32;
         let mut a = from;
         for i in 1..=pieces {
@@ -219,7 +218,11 @@ impl Stroke {
 
     fn step(&self, s: Sample) -> f32 {
         // Thin tips need more prints, or a stroke along their short side would have gaps.
-        let thin = if self.brush.tip == Tip::Round && self.brush.scatter == 0.0 { self.brush.roundness.max(0.15) } else { 1.0 };
+        let thin = if self.brush.tip == Tip::Round && self.brush.scatter == 0.0 {
+            self.brush.roundness.max(0.15)
+        } else {
+            1.0
+        };
         (self.size_at(s) * self.brush.spacing * thin).max(0.35)
     }
 
@@ -266,7 +269,8 @@ impl Stroke {
             }
             let along = P2 { x: 1.0, y: 0.0 }.rot(self.direction);
             let across = p2(-along.y, along.x);
-            let stray = across * (signed(r[3]) * b.scatter * b.size) + along * (signed(r[4]) * b.scatter * b.size * 0.5);
+            let stray =
+                across * (signed(r[3]) * b.scatter * b.size) + along * (signed(r[4]) * b.scatter * b.size * 0.5);
             let turned = b.angle.to_radians()
                 + if b.follow { self.direction } else { 0.0 }
                 + signed(r[5]) * b.angle_jitter * std::f32::consts::PI;
@@ -359,7 +363,8 @@ impl Print {
                         }
                     }
                     Tip::Square => {
-                        let side = |v: f32, px: f32| ((1.0 - v.abs()) / px.max(1.0 - self.hardness) + 0.5).clamp(0.0, 1.0);
+                        let side =
+                            |v: f32, px: f32| ((1.0 - v.abs()) / px.max(1.0 - self.hardness) + 0.5).clamp(0.0, 1.0);
                         side(u, px) * side(v, thin)
                     }
                     _ => {
@@ -444,13 +449,7 @@ pub fn apply(layer: &mut Pixels, before: &Pixels, buffer: &Pixels, keys: &BTreeS
 }
 
 /// The same for the mask of a layer: painting hides, erasing shows.
-pub fn apply_mask(
-    mask: &mut TileMap<u8>,
-    before: &TileMap<u8>,
-    buffer: &Pixels,
-    keys: &BTreeSet<Key>,
-    how: &Apply,
-) {
+pub fn apply_mask(mask: &mut TileMap<u8>, before: &TileMap<u8>, buffer: &Pixels, keys: &BTreeSet<Key>, how: &Apply) {
     mask.update(keys.iter().copied(), |k, tile| {
         let r = tile_rect(k);
         match before.get(k) {

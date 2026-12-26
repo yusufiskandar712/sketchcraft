@@ -17,15 +17,8 @@ pub enum Shape {
 }
 
 impl Shape {
-    pub const ALL: [Shape; 7] = [
-        Shape::Line,
-        Shape::Rectangle,
-        Shape::Rounded,
-        Shape::Ellipse,
-        Shape::Triangle,
-        Shape::Polygon,
-        Shape::Star,
-    ];
+    pub const ALL: [Shape; 7] =
+        [Shape::Line, Shape::Rectangle, Shape::Rounded, Shape::Ellipse, Shape::Triangle, Shape::Polygon, Shape::Star];
 
     pub fn name(self) -> &'static str {
         ["Line", "Rectangle", "Rounded rectangle", "Ellipse", "Triangle", "Polygon", "Star"][self as usize]

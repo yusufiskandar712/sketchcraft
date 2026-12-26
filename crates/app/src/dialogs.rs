@@ -10,8 +10,8 @@ use drawcraft_core::brush::PressureCurve;
 use drawcraft_core::doc::{Document, MAX_SIDE, check_size};
 use drawcraft_core::image_io::{Export, Kind};
 use eframe::egui::{
-    self, Align, Context, DragValue, Event, Id, Key, Layout, Modal, Pos2, Rect, RichText, ScrollArea, Sense, Shape,
-    Stroke, Ui, WidgetInfo, Role, pos2, vec2,
+    self, Align, Context, DragValue, Event, Id, Key, Layout, Modal, Pos2, Rect, RichText, Role, ScrollArea, Sense,
+    Shape, Stroke, Ui, WidgetInfo, pos2, vec2,
 };
 use std::path::PathBuf;
 
@@ -132,10 +132,18 @@ impl SizeForm {
         });
         let most = MAX_SIDE as f64 / self.unit.pixels(self.ppi);
         let (decimals, speed) = (if self.unit == Unit::Pixels { 0 } else { 2 }, most / 2000.0);
-                let (mut w, mut h) = (false, false);
+        let (mut w, mut h) = (false, false);
         ui.horizontal(|ui| {
-            w = labeled(ui, "Width", DragValue::new(&mut self.w).range(0.01..=most).max_decimals(decimals).speed(speed));
-            h = labeled(ui, "Height", DragValue::new(&mut self.h).range(0.01..=most).max_decimals(decimals).speed(speed));
+            w = labeled(
+                ui,
+                "Width",
+                DragValue::new(&mut self.w).range(0.01..=most).max_decimals(decimals).speed(speed),
+            );
+            h = labeled(
+                ui,
+                "Height",
+                DragValue::new(&mut self.h).range(0.01..=most).max_decimals(decimals).speed(speed),
+            );
             labeled(ui, "Pixels per inch", DragValue::new(&mut self.ppi).range(1.0..=2400.0).max_decimals(1));
         });
         if self.keep && w {
@@ -205,7 +213,8 @@ impl App {
             Dialog::New(form) => {
                 form.show(ui);
                 row(ui, "Paper", |ui| {
-                    let all = [(Paper::Transparent, "Transparent"), (Paper::Color, "Chosen color"), (Paper::White, "White")];
+                    let all =
+                        [(Paper::Transparent, "Transparent"), (Paper::Color, "Chosen color"), (Paper::White, "White")];
                     choices(ui, &mut form.paper, &all);
                 });
                 let (w, h) = form.pixels();
@@ -366,26 +375,35 @@ impl App {
     }
 
     fn settings_form(&mut self, ui: &mut Ui, form: &mut SettingsForm) {
-        let all = [(Page::General, "General"), (Page::Input, "Pen and touch"), (Page::Shortcuts, "Shortcuts"), (Page::About, "About")];
+        let all = [
+            (Page::General, "General"),
+            (Page::Input, "Pen and touch"),
+            (Page::Shortcuts, "Shortcuts"),
+            (Page::About, "About"),
+        ];
         if choices(ui, &mut form.page, &all) {
             form.listening = None;
         }
         ui.separator();
-        ScrollArea::vertical().max_height(400.0).min_scrolled_height(400.0).auto_shrink([false, false]).show(ui, |ui| {
-            ui.set_max_width(596.0);
-            match form.page {
-                Page::General => self.general_page(ui),
-                Page::Input => self.input_page(ui),
-                Page::Shortcuts => self.shortcut_page(ui, form),
-                Page::About => about(ui),
-            }
-        });
+        ScrollArea::vertical().max_height(400.0).min_scrolled_height(400.0).auto_shrink([false, false]).show(
+            ui,
+            |ui| {
+                ui.set_max_width(596.0);
+                match form.page {
+                    Page::General => self.general_page(ui),
+                    Page::Input => self.input_page(ui),
+                    Page::Shortcuts => self.shortcut_page(ui, form),
+                    Page::About => about(ui),
+                }
+            },
+        );
     }
 
     fn general_page(&mut self, ui: &mut Ui) {
         let s = &mut self.settings;
         row(ui, "Look", |ui| {
-            if choices(ui, &mut s.look, &[(Look::System, "Like Windows"), (Look::Light, "Light"), (Look::Dark, "Dark")]) {
+            if choices(ui, &mut s.look, &[(Look::System, "Like Windows"), (Look::Light, "Light"), (Look::Dark, "Dark")])
+            {
                 theme::choose(ui.ctx(), s.look);
             }
         });
@@ -420,11 +438,18 @@ impl App {
     fn input_page(&mut self, ui: &mut Ui) {
         let s = &mut self.settings;
         row(ui, "Fingers", |ui| {
-            let all = [(Fingers::Move, "Move the canvas"), (Fingers::Paint, "Paint"), (Fingers::Auto, "Paint until a pen is used")];
+            let all = [
+                (Fingers::Move, "Move the canvas"),
+                (Fingers::Paint, "Paint"),
+                (Fingers::Auto, "Paint until a pen is used"),
+            ];
             choices(ui, &mut s.fingers, &all);
         });
         toggle(ui, &mut s.touch_button, "Show the touch button on the canvas");
-        hint(ui, "Two fingers move, zoom and turn the canvas. Tap with two to undo, three to redo, four to hide the panels.");
+        hint(
+            ui,
+            "Two fingers move, zoom and turn the canvas. Tap with two to undo, three to redo, four to hide the panels.",
+        );
         ui.separator();
         title(ui, "Pen pressure");
         ui.horizontal(|ui| {
@@ -475,7 +500,10 @@ impl App {
                     (_, "") => "–",
                     (_, t) => t,
                 };
-                let r = ui.add_sized(vec2(150.0, 24.0), egui::Button::new(text).fill(if listening { p.chosen } else { p.raised }));
+                let r = ui.add_sized(
+                    vec2(150.0, 24.0),
+                    egui::Button::new(text).fill(if listening { p.chosen } else { p.raised }),
+                );
                 r.widget_info(|| WidgetInfo::labeled(Role::Button, true, format!("Keys for {}: {text}", c.name())));
                 if r.clicked() {
                     form.listening = Some(*c);
@@ -530,7 +558,9 @@ fn about(ui: &mut Ui) {
     });
     ui.label("A program for drawing and painting. Written from scratch in Rust, under the MIT license.");
     ui.label("DrawCraft is not made by Adobe and has nothing to do with Adobe. It contains no code, brushes, symbols or pictures of other painting programs.");
-    ui.label("Made with egui, image, rayon and other open libraries. Their licenses are in docs/DEPENDENCY_LICENSES.md.");
+    ui.label(
+        "Made with egui, image, rayon and other open libraries. Their licenses are in docs/DEPENDENCY_LICENSES.md.",
+    );
     hint(ui, &format!("Settings: {}", crate::settings::folder().display()));
 }
 

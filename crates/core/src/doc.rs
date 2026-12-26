@@ -222,7 +222,10 @@ impl Document {
     /// Removes tiles that are completely outside of the canvas.
     pub fn trim(&mut self) {
         let inside: std::collections::BTreeSet<_> = keys_in(self.rect()).collect();
-        fn keep<P: Copy + PartialEq + Send + Sync>(t: &mut TileMap<P>, inside: &std::collections::BTreeSet<(i32, i32)>) {
+        fn keep<P: Copy + PartialEq + Send + Sync>(
+            t: &mut TileMap<P>,
+            inside: &std::collections::BTreeSet<(i32, i32)>,
+        ) {
             let mut out = TileMap::new(t.blank);
             t.iter().filter(|(k, _)| inside.contains(k)).for_each(|(k, tile)| out.insert(k, tile.clone()));
             *t = out;
@@ -253,7 +256,10 @@ mod tests {
         let group_id = group.id;
         d.layers.push(group);
         assert_eq!(d.find(inner_id).unwrap().props.name, "inner");
-        assert_eq!(d.flat().iter().map(|(n, l)| (*n, l.id)).collect::<Vec<_>>(), [(0, 1), (1, inner_id), (0, group_id)]);
+        assert_eq!(
+            d.flat().iter().map(|(n, l)| (*n, l.id)).collect::<Vec<_>>(),
+            [(0, 1), (1, inner_id), (0, group_id)]
+        );
         assert!(d.paintable(inner_id).is_ok());
         assert!(d.paintable(group_id).is_err());
         d.find_mut(group_id).unwrap().props.locked = true;

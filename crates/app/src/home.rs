@@ -11,7 +11,7 @@ use drawcraft_core::presets::{DIGITAL, PRINT, Size, brushes};
 use drawcraft_core::stroke::preview;
 use eframe::egui::{
     self, Align, Align2, CentralPanel, Color32, ColorImage, Context, Frame, Layout, Margin, Panel, Rect, RichText,
-    ScrollArea, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui, WidgetInfo, Role, pos2, vec2,
+    Role, ScrollArea, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui, WidgetInfo, pos2, vec2,
 };
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -41,7 +41,13 @@ impl Home {
     pub fn listed(&mut self, all: Vec<Entry>, deleted: Vec<Entry>) {
         (self.all, self.deleted) = (Some(all), deleted);
     }
-    pub fn thumbnail(&mut self, ctx: &Context, path: PathBuf, changed: SystemTime, image: Option<(u32, u32, ColorImage)>) {
+    pub fn thumbnail(
+        &mut self,
+        ctx: &Context,
+        path: PathBuf,
+        changed: SystemTime,
+        image: Option<(u32, u32, ColorImage)>,
+    ) {
         let picture = image.map(|(w, h, i)| (w, h, ctx.load_texture("drawing", i, TextureOptions::LINEAR)));
         self.pictures.insert(path, (changed, picture));
     }
@@ -105,20 +111,23 @@ impl App {
         let p = theme::of(ui);
         let side = Frame::new().fill(p.panel).inner_margin(Margin::symmetric(12, 16));
         Panel::left("home").exact_size(196.0).resizable(false).frame(side).show(ui, |ui| self.home_side(ui));
-        CentralPanel::default().frame(Frame::new().fill(p.canvas).inner_margin(Margin::symmetric(24, 18))).show(ui, |ui| {
-            ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                ui.set_max_width(ui.available_width() - 10.0);
-                ui.spacing_mut().item_spacing.y = 10.0;
-                // Fields have the color of the background here. They need another one to be seen.
-                let v = ui.visuals_mut();
-                v.text_edit_bg_color = Some(p.panel);
-                v.widgets.inactive.weak_bg_fill = p.panel;
-                if self.home.page == Page::Drawings {
-                    self.start_area(ui, &ctx);
-                }
-                self.drawing_grid(ui);
-            });
-        });
+        CentralPanel::default().frame(Frame::new().fill(p.canvas).inner_margin(Margin::symmetric(24, 18))).show(
+            ui,
+            |ui| {
+                ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    ui.set_max_width(ui.available_width() - 10.0);
+                    ui.spacing_mut().item_spacing.y = 10.0;
+                    // Fields have the color of the background here. They need another one to be seen.
+                    let v = ui.visuals_mut();
+                    v.text_edit_bg_color = Some(p.panel);
+                    v.widgets.inactive.weak_bg_fill = p.panel;
+                    if self.home.page == Page::Drawings {
+                        self.start_area(ui, &ctx);
+                    }
+                    self.drawing_grid(ui);
+                });
+            },
+        );
     }
 
     fn home_side(&mut self, ui: &mut Ui) {
@@ -134,7 +143,13 @@ impl App {
         let item = |ui: &mut Ui, icon: Icon, text: &str, chosen: bool| {
             let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
             r.widget_info(|| WidgetInfo::selected(Role::Button, true, chosen, text));
-            let back = if chosen { p.chosen } else if r.hovered() || r.has_focus() { p.hover } else { Color32::TRANSPARENT };
+            let back = if chosen {
+                p.chosen
+            } else if r.hovered() || r.has_focus() {
+                p.hover
+            } else {
+                Color32::TRANSPARENT
+            };
             ui.painter().rect_filled(rect, 8.0, back);
             let color = if chosen { p.accent } else { p.text };
             let at = Rect::from_center_size(rect.left_center() + vec2(18.0, 0.0), vec2(18.0, 18.0));
@@ -262,7 +277,8 @@ impl App {
             Some((_, Some((w, h, t)))) => {
                 size = format!(" · {w} × {h}");
                 let s = t.resolution_vec2();
-                let fit = Rect::from_center_size(picture.center(), s * (picture.width() / s.x).min(picture.height() / s.y));
+                let fit =
+                    Rect::from_center_size(picture.center(), s * (picture.width() / s.x).min(picture.height() / s.y));
                 egui::Image::new(t).corner_radius(4).paint_at(ui, fit);
             }
             Some((_, None)) => {
@@ -347,7 +363,8 @@ fn size_card(ui: &mut Ui, s: &Size) -> bool {
     r.widget_info(|| WidgetInfo::labeled(Role::Button, true, format!("New {} {} by {}", s.name, s.w, s.h)));
     ui.painter().rect_filled(rect, 10.0, if r.hovered() { p.hover } else { p.panel });
     let long = s.w.max(s.h) as f32;
-    let sheet = Rect::from_center_size(rect.center_top() + vec2(0.0, 36.0), vec2(s.w as f32, s.h as f32) * (48.0 / long));
+    let sheet =
+        Rect::from_center_size(rect.center_top() + vec2(0.0, 36.0), vec2(s.w as f32, s.h as f32) * (48.0 / long));
     let line = if r.hovered() || r.has_focus() { p.accent } else { p.weak };
     ui.painter().rect(sheet, 2.0, p.canvas, Stroke::new(1.3, line), StrokeKind::Inside);
     let small = egui::TextStyle::Small.resolve(ui.style());

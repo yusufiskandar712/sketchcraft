@@ -472,7 +472,11 @@ impl App {
                 s.editor.set_props(id, "Clip to layer below", false, |p| p.clip = !p.clip)
             }),
             Command::AddMask => self.edit(|s| s.editor.add_mask()),
-            Command::TurnRight | Command::TurnLeft | Command::TurnHalf | Command::FlipHorizontal | Command::FlipVertical => {
+            Command::TurnRight
+            | Command::TurnLeft
+            | Command::TurnHalf
+            | Command::FlipHorizontal
+            | Command::FlipVertical => {
                 let how = match c {
                     Command::TurnRight => Turn::Right,
                     Command::TurnLeft => Turn::Left,
@@ -524,7 +528,8 @@ impl App {
                         continue;
                     }
                     // A control that has the focus keeps the keys it needs.
-                    let taken = ctx.memory(|m| m.focused()).is_some() && matches!(key, Key::Tab | Key::Enter | Key::Space);
+                    let taken =
+                        ctx.memory(|m| m.focused()).is_some() && matches!(key, Key::Tab | Key::Enter | Key::Space);
                     if let (Some(c), false) = (self.shortcuts.find(modifiers, key), taken) {
                         if !repeat || c.repeats() {
                             self.run(ctx, c);
@@ -837,5 +842,6 @@ fn alike(a: &ColorImage, b: &ColorImage) -> bool {
     let far = |(a, b): (&Color32, &Color32)| {
         a.to_srgba_unmultiplied().iter().zip(b.to_srgba_unmultiplied()).any(|(x, y)| x.abs_diff(y) > 6 && a.a() > 60)
     };
-    a.resolution() == b.resolution() && a.pixels().iter().zip(b.pixels()).filter(|p| far(*p)).count() * 200 <= a.pixels().len()
+    a.resolution() == b.resolution()
+        && a.pixels().iter().zip(b.pixels()).filter(|p| far(*p)).count() * 200 <= a.pixels().len()
 }

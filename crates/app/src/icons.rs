@@ -120,7 +120,8 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
 pub fn logo(p: &Painter, rect: Rect, back: Color32, front: Color32) {
     p.rect_filled(rect, rect.width() * 0.24, back);
     for q in d_shape() {
-        let points = q.iter().map(|(x, y)| pos2(rect.left() + x * rect.width(), rect.top() + y * rect.height())).collect();
+        let points =
+            q.iter().map(|(x, y)| pos2(rect.left() + x * rect.width(), rect.top() + y * rect.height())).collect();
         p.add(Shape::convex_polygon(points, front, Stroke::NONE));
     }
 }

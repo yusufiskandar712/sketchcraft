@@ -77,7 +77,13 @@ pub fn fill(w: u32, h: u32, parts: &[Vec<P2>], smooth: bool) -> Mask {
         for (v, a) in row.iter_mut().zip(&c.acc[y * (cw + 2)..]) {
             sum += a;
             let cover = sum.abs().min(1.0);
-            *v = if smooth { (cover * 255.0 + 0.5) as u8 } else if cover >= 0.5 { 255 } else { 0 };
+            *v = if smooth {
+                (cover * 255.0 + 0.5) as u8
+            } else if cover >= 0.5 {
+                255
+            } else {
+                0
+            };
         }
     }
     mask

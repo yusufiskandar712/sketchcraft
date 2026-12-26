@@ -157,12 +157,24 @@ pub fn mix(mode: Blend, b: Rgb, s: Rgb) -> Rgb {
         Multiply => each(|b, s| b * s),
         ColorBurn => each(burn),
         LinearBurn => each(|b, s| (b + s - 1.0).max(0.0)),
-        DarkerColor => if lum(s) < lum(b) { s } else { b },
+        DarkerColor => {
+            if lum(s) < lum(b) {
+                s
+            } else {
+                b
+            }
+        }
         Lighten => each(f32::max),
         Screen => each(|b, s| b + s - b * s),
         ColorDodge => each(dodge),
         LinearDodge => each(|b, s| (b + s).min(1.0)),
-        LighterColor => if lum(s) > lum(b) { s } else { b },
+        LighterColor => {
+            if lum(s) > lum(b) {
+                s
+            } else {
+                b
+            }
+        }
         Overlay => each(|b, s| hard_light(s, b)),
         SoftLight => each(soft_light),
         HardLight => each(hard_light),

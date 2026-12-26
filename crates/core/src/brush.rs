@@ -203,7 +203,8 @@ pub fn to_file(brushes: &[Brush]) -> String {
 }
 
 pub fn from_file(text: &str) -> Result<Vec<Brush>, String> {
-    let file: BrushFile = serde_json::from_str(text).map_err(|e| format!("This is not a file with DrawCraft brushes: {e}"))?;
+    let file: BrushFile =
+        serde_json::from_str(text).map_err(|e| format!("This is not a file with DrawCraft brushes: {e}"))?;
     if file.drawcraft_brushes != 1 {
         return Err("These brushes were made with a newer version of DrawCraft.".into());
     }

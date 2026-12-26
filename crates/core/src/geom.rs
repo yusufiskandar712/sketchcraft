@@ -202,8 +202,8 @@ impl Mat3 {
             return None;
         }
         let unit = Mat3([x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1.0]);
-        let to_unit = Self::scale(1.0 / r.w() as f64, 1.0 / r.h() as f64)
-            .after(Self::translate(p2(-r.x0 as f32, -r.y0 as f32)));
+        let to_unit =
+            Self::scale(1.0 / r.w() as f64, 1.0 / r.h() as f64).after(Self::translate(p2(-r.x0 as f32, -r.y0 as f32)));
         let m = unit.after(to_unit);
         m.inverse().map(|_| m)
     }

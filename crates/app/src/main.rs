@@ -63,5 +63,9 @@ fn capture(folder: PathBuf) -> eframe::Result {
         .with_active(false)
         .with_taskbar(false);
     let options = eframe::NativeOptions { viewport, ..Default::default() };
-    eframe::run_native("DrawCraft pictures", options, Box::new(|cc| Ok(Box::new(capture::Tour::new(&cc.egui_ctx, folder)))))
+    eframe::run_native(
+        "DrawCraft pictures",
+        options,
+        Box::new(|cc| Ok(Box::new(capture::Tour::new(&cc.egui_ctx, folder)))),
+    )
 }

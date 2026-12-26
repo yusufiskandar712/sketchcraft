@@ -225,9 +225,7 @@ impl Session {
             let whole = area(*s);
             let part = whole.intersect(doc.rect());
             let mut mesh = Mesh::with_texture(t.texture.id());
-            let uv = |v: i32, from: i32| {
-                (((v - from) as f32 / (1 << s.level) as f32) + 1.0) / VIEW_FULL as f32
-            };
+            let uv = |v: i32, from: i32| (((v - from) as f32 / (1 << s.level) as f32) + 1.0) / VIEW_FULL as f32;
             for (x, y) in [(part.x0, part.y0), (part.x1, part.y0), (part.x1, part.y1), (part.x0, part.y1)] {
                 mesh.vertices.push(egui::epaint::Vertex {
                     pos: f.to_screen(p2(x as f32, y as f32)),

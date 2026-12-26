@@ -58,9 +58,7 @@ impl Symmetry {
                 vec![Mat3::IDENTITY, mirror(base), mirror(base + PI / 2.0), Mat3::rotate(PI)]
             }
             SymmetryKind::Rotational => (0..n).map(turn).collect(),
-            SymmetryKind::Radial => {
-                (0..n).flat_map(|i| [turn(i), turn(i).after(mirror(base + PI / 2.0))]).collect()
-            }
+            SymmetryKind::Radial => (0..n).flat_map(|i| [turn(i), turn(i).after(mirror(base + PI / 2.0))]).collect(),
         };
         list.into_iter().map(|m| m.around(self.center)).collect()
     }

@@ -102,7 +102,10 @@ impl Command {
     }
     /// Keeps going while the key is held.
     pub fn repeats(self) -> bool {
-        matches!(self, Command::Undo | Command::Redo | Command::Smaller | Command::Larger | Command::ZoomIn | Command::ZoomOut)
+        matches!(
+            self,
+            Command::Undo | Command::Redo | Command::Smaller | Command::Larger | Command::ZoomIn | Command::ZoomOut
+        )
     }
 }
 
@@ -166,7 +169,8 @@ impl Shortcuts {
     /// The other command that already uses these keys.
     pub fn taken(&self, by: Command, text: &str) -> Option<&'static str> {
         let fixed = FIXED.iter().find(|f| f.1 == text).map(|f| f.0);
-        fixed.or_else(|| self.list.iter().find(|l| l.0 != by && l.2.is_some() && l.2 == parse(text)).map(|l| l.0.name()))
+        fixed
+            .or_else(|| self.list.iter().find(|l| l.0 != by && l.2.is_some() && l.2 == parse(text)).map(|l| l.0.name()))
     }
 }
 

@@ -100,7 +100,9 @@ impl Default for Settings {
 /// The folder for settings and brushes.
 pub fn folder() -> PathBuf {
     let from = |name: &str| std::env::var_os(name).map(PathBuf::from);
-    from("DRAWCRAFT_HOME").or_else(|| from("APPDATA").map(|p| p.join("DrawCraft"))).unwrap_or_else(|| "DrawCraft".into())
+    from("DRAWCRAFT_HOME")
+        .or_else(|| from("APPDATA").map(|p| p.join("DrawCraft")))
+        .unwrap_or_else(|| "DrawCraft".into())
 }
 
 /// A file that cannot be read is kept under another name, so that nothing is lost.

@@ -51,13 +51,29 @@ pub fn brushes() -> Vec<Brush> {
             "Ink",
             "Studio liner",
             9.0,
-            Brush { pressure_size: 0.7, min_size: 0.15, spacing: 0.05, smoothing: 0.45, taper_in: 1.5, taper_out: 2.0, ..d() },
+            Brush {
+                pressure_size: 0.7,
+                min_size: 0.15,
+                spacing: 0.05,
+                smoothing: 0.45,
+                taper_in: 1.5,
+                taper_out: 2.0,
+                ..d()
+            },
         ),
         brush(
             "Ink",
             "Brush pen",
             34.0,
-            Brush { pressure_size: 1.0, spacing: 0.04, smoothing: 0.4, speed_size: 0.45, taper_in: 2.0, taper_out: 4.0, ..d() },
+            Brush {
+                pressure_size: 1.0,
+                spacing: 0.04,
+                smoothing: 0.4,
+                speed_size: 0.45,
+                taper_in: 2.0,
+                taper_out: 4.0,
+                ..d()
+            },
         ),
         brush(
             "Ink",
@@ -85,7 +101,15 @@ pub fn brushes() -> Vec<Brush> {
             "Lettering",
             "Sign painter",
             48.0,
-            Brush { tip: Tip::Square, follow: true, roundness: 0.35, spacing: 0.03, smoothing: 0.5, hardness: 0.95, ..d() },
+            Brush {
+                tip: Tip::Square,
+                follow: true,
+                roundness: 0.35,
+                spacing: 0.03,
+                smoothing: 0.5,
+                hardness: 0.95,
+                ..d()
+            },
         ),
         brush(
             "Charcoal",
@@ -123,7 +147,15 @@ pub fn brushes() -> Vec<Brush> {
             "Marker",
             "Layout marker",
             44.0,
-            Brush { tip: Tip::Square, angle: 25.0, roundness: 0.55, opacity: 0.55, spacing: 0.04, hardness: 0.9, ..d() },
+            Brush {
+                tip: Tip::Square,
+                angle: 25.0,
+                roundness: 0.55,
+                opacity: 0.55,
+                spacing: 0.04,
+                hardness: 0.9,
+                ..d()
+            },
         ),
         brush(
             "Marker",
@@ -173,12 +205,25 @@ pub fn brushes() -> Vec<Brush> {
                 ..d()
             },
         ),
-        brush("Airbrush", "Fine mist", 140.0, Brush { hardness: 0.0, flow: 0.06, spacing: 0.05, pressure_flow: 0.9, ..d() }),
+        brush(
+            "Airbrush",
+            "Fine mist",
+            140.0,
+            Brush { hardness: 0.0, flow: 0.06, spacing: 0.05, pressure_flow: 0.9, ..d() },
+        ),
         brush(
             "Airbrush",
             "Coarse spray",
             110.0,
-            Brush { tip: Tip::Spatter, flow: 0.6, spacing: 0.16, angle_jitter: 1.0, size_jitter: 0.4, scatter: 0.12, ..d() },
+            Brush {
+                tip: Tip::Spatter,
+                flow: 0.6,
+                spacing: 0.16,
+                angle_jitter: 1.0,
+                size_jitter: 0.4,
+                scatter: 0.12,
+                ..d()
+            },
         ),
         brush(
             "Comic",
@@ -196,7 +241,15 @@ pub fn brushes() -> Vec<Brush> {
             "Texture",
             "Sea sponge",
             130.0,
-            Brush { tip: Tip::Sponge, spacing: 0.35, angle_jitter: 1.0, size_jitter: 0.3, flow: 0.7, scatter: 0.15, ..d() },
+            Brush {
+                tip: Tip::Sponge,
+                spacing: 0.35,
+                angle_jitter: 1.0,
+                size_jitter: 0.3,
+                flow: 0.7,
+                scatter: 0.15,
+                ..d()
+            },
         ),
         brush(
             "Texture",
@@ -238,12 +291,7 @@ pub fn brushes() -> Vec<Brush> {
                 ..d()
             },
         ),
-        brush(
-            "Mixer",
-            "Wet blender",
-            70.0,
-            Brush { hardness: 0.25, flow: 0.9, spacing: 0.06, mix: 0.85, ..d() },
-        ),
+        brush("Mixer", "Wet blender", 70.0, Brush { hardness: 0.25, flow: 0.9, spacing: 0.06, mix: 0.85, ..d() }),
         brush(
             "Mixer",
             "Bristle mixer",

@@ -137,7 +137,11 @@ fn a_thin_end_is_the_same_as_painting_everything_again() {
         .map(|i| {
             let t = i as f32 / 59.0;
             // A loop, so that the end crosses the beginning.
-            Sample { p: p2(150.0 + 120.0 * (t * 9.0).cos(), 100.0 + 70.0 * (t * 7.0).sin()), pressure: 0.7, t: i as f64 * 0.008 }
+            Sample {
+                p: p2(150.0 + 120.0 * (t * 9.0).cos(), 100.0 + 70.0 * (t * 7.0).sin()),
+                pressure: 0.7,
+                t: i as f64 * 0.008,
+            }
         })
         .collect();
     let mut e = editor();
@@ -557,7 +561,11 @@ fn random_actions_never_panic() {
         let ids: std::collections::BTreeSet<_> = doc.flat().iter().map(|(_, l)| l.id).collect();
         assert_eq!(ids.len(), doc.flat().len(), "every layer has its own number");
         assert!(ids.contains(&e.state().active) && !doc.layers.is_empty());
-        assert!(doc.flat().iter().all(|(_, l)| matches!(l.content, Content::Group(_)) || l.props.blend != Blend::PassThrough));
+        assert!(
+            doc.flat()
+                .iter()
+                .all(|(_, l)| matches!(l.content, Content::Group(_)) || l.props.blend != Blend::PassThrough)
+        );
         let (back, lost) = drawcraft_core::format::from_bytes(&drawcraft_core::format::to_bytes(doc)).unwrap();
         assert_eq!((lost, back.flat().len()), (0, doc.flat().len()));
     }

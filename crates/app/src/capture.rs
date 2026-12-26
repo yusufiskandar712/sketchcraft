@@ -16,7 +16,9 @@ use drawcraft_core::presets;
 use drawcraft_core::raster;
 use drawcraft_core::shapes::Shape;
 use drawcraft_core::stroke::Sample;
-use eframe::egui::{self, ColorImage, Context, Event, Modifiers, PointerButton, Pos2, ScreenshotCallback, ViewportCommand, vec2};
+use eframe::egui::{
+    self, ColorImage, Context, Event, Modifiers, PointerButton, Pos2, ScreenshotCallback, ViewportCommand, vec2,
+};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -194,14 +196,16 @@ impl eframe::App for Tour {
 fn save(image: &ColorImage, path: &Path) {
     let [w, h] = image.resolution();
     let bytes: Vec<u8> = image.pixels().iter().flat_map(|c| [c.r(), c.g(), c.b()]).collect();
-    image::save_buffer(path, &bytes, w as u32, h as u32, image::ExtendedColorType::Rgb8).expect("the folder can be written");
+    image::save_buffer(path, &bytes, w as u32, h as u32, image::ExtendedColorType::Rgb8)
+        .expect("the folder can be written");
 }
 
 /// One stroke with the mouse, through the same way as a person's.
 fn real_stroke(i: u32, c: Pos2) -> Vec<Event> {
     let t = i as f32 / 30.0;
     let pos = c + vec2(t * 260.0 - 330.0, 170.0 + (t * 9.0).sin() * 22.0);
-    let button = |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    let button =
+        |pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
     match i {
         0 => vec![Event::PointerMoved(pos)],
         1 => vec![button(true)],
@@ -240,7 +244,13 @@ fn dabs(e: &mut Editor, brush: &str, size: f32, colors: &[u32], n: usize, at: im
                 (q.x, q.y + (t * 3.0 + r(2) * 6.0).sin() * size * 0.12, 0.45 + 0.5 * (t * 3.1).sin())
             })
             .collect();
-        stroke(e, brush, size * (0.7 + 0.5 * r(3)), rgb(colors[(r(4) * colors.len() as f32) as usize % colors.len()]), &line);
+        stroke(
+            e,
+            brush,
+            size * (0.7 + 0.5 * r(3)),
+            rgb(colors[(r(4) * colors.len() as f32) as usize % colors.len()]),
+            &line,
+        );
     }
 }
 
@@ -254,7 +264,13 @@ fn landscape(e: &mut Editor) {
     let (w, h) = (1600.0, 1000.0);
     named(e, "Sky");
     let one = |hex| (rgb(hex), 1.0);
-    let sky = |from: f32, to: f32, a, b| Paint::Gradient { kind: GradientKind::Linear, from: p2(0.0, from), to: p2(0.0, to), start: a, end: b };
+    let sky = |from: f32, to: f32, a, b| Paint::Gradient {
+        kind: GradientKind::Linear,
+        from: p2(0.0, from),
+        to: p2(0.0, to),
+        start: a,
+        end: b,
+    };
     e.fill_selection("Gradient", sky(0.0, 560.0, one(0x27466B), one(0xF2B57A))).unwrap();
     dabs(e, "Flat gouache", 70.0, &[0xF6C98E, 0xE99A6B, 0xD97F62, 0x7C7F99], 26, |t, r| {
         let y = 230.0 + 300.0 * r;
@@ -301,7 +317,9 @@ fn landscape(e: &mut Editor) {
     for i in 0..13 {
         let x = 40.0 + i as f32 * 41.0 + (i as f32 * 2.4).sin() * 18.0;
         let top = 330.0 + (i as f32 * 1.7).sin() * 70.0 + i as f32 * 11.0;
-        let trunk: Vec<_> = (0..=10).map(|k| (x + (k as f32 * 0.6).sin() * 2.0, top + k as f32 * (650.0 - top) / 10.0, 0.2 + k as f32 * 0.05)).collect();
+        let trunk: Vec<_> = (0..=10)
+            .map(|k| (x + (k as f32 * 0.6).sin() * 2.0, top + k as f32 * (650.0 - top) / 10.0, 0.2 + k as f32 * 0.05))
+            .collect();
         stroke(e, "Brush pen", 15.0, rgb(0x14202B), &trunk);
         dabs(e, "Willow stick", 34.0, &[0x1B2F33, 0x233C3A, 0x14232C], 9, |t, r| {
             let (y, half) = (top + 20.0 + t * 260.0, 14.0 + 44.0 * t);
@@ -315,7 +333,8 @@ fn landscape(e: &mut Editor) {
         let x = 1080.0 + i as f32 * 7.6;
         let high = 120.0 + 200.0 * r;
         let bend = 60.0 * (r - 0.4);
-        let line: Vec<_> = (0..=10).map(|k| k as f32 / 10.0).map(|t| (x + bend * t * t, 1010.0 - high * t, 1.0 - 0.85 * t)).collect();
+        let line: Vec<_> =
+            (0..=10).map(|k| k as f32 / 10.0).map(|t| (x + bend * t * t, 1010.0 - high * t, 1.0 - 0.85 * t)).collect();
         stroke(e, "Studio liner", 9.0, rgb([0x10212C, 0x1C3438, 0x2C4A45][i % 3]), &line);
     }
     let reeds = e.state().active;

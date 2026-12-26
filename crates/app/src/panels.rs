@@ -34,8 +34,11 @@ const TOOLS: [(Tool, Icon, Command); 9] = [
     (Tool::Eyedropper, Icon::Eyedropper, Command::Eyedropper),
 ];
 
-const DOCKS: [(Dock, Icon, &str); 3] =
-    [(Dock::Color, Icon::Palette, "Color"), (Dock::Layers, Icon::Layers, "Layers"), (Dock::Precision, Icon::Precision, "Precision")];
+const DOCKS: [(Dock, Icon, &str); 3] = [
+    (Dock::Color, Icon::Palette, "Color"),
+    (Dock::Layers, Icon::Layers, "Layers"),
+    (Dock::Precision, Icon::Precision, "Precision"),
+];
 
 type Menu = (&'static str, &'static [Command]);
 
@@ -117,7 +120,11 @@ impl App {
             side("tools", true).exact_size(46.0).resizable(false).frame(tools).show(ui, |ui| self.toolbar(ui));
             if self.settings.brush_panel && self.tool.paints() {
                 let frame = plain(ui, Margin::same(8));
-                side("brushes", true).exact_size(crate::canvas::BRUSHES).resizable(false).frame(frame).show(ui, |ui| self.brush_panel(ui));
+                side("brushes", true)
+                    .exact_size(crate::canvas::BRUSHES)
+                    .resizable(false)
+                    .frame(frame)
+                    .show(ui, |ui| self.brush_panel(ui));
             }
             let strip = plain(ui, Margin::symmetric(5, 6));
             side("strip", false).exact_size(42.0).resizable(false).frame(strip).show(ui, |ui| self.dock_strip(ui));
@@ -156,9 +163,10 @@ impl App {
                 (s.editor.undo_name().map(str::to_owned), s.editor.redo_name().map(str::to_owned), s.editor.is_live())
             });
             let (undo, redo, live) = names.unwrap_or_default();
-            for (icon, c, step, on) in
-                [(Icon::Undo, Command::Undo, &undo, undo.is_some() || live), (Icon::Redo, Command::Redo, &redo, redo.is_some())]
-            {
+            for (icon, c, step, on) in [
+                (Icon::Undo, Command::Undo, &undo, undo.is_some() || live),
+                (Icon::Redo, Command::Redo, &redo, redo.is_some()),
+            ] {
                 let name = step.as_ref().map_or(c.name().into(), |s| format!("{}: {s}", c.name()));
                 if ui.add_enabled_ui(on, |ui| icon_button(ui, icon, &name, false)).inner.clicked() {
                     self.run(&ctx, c);
@@ -201,7 +209,11 @@ impl App {
         let mut zoom = s.view.zoom;
         let turned = s.view.angle.to_degrees().round() as i32 % 360;
         let mark = if s.view.mirror { " ⇋" } else { "" };
-        let text = if turned == 0 { format!("{:.0}%{mark}", zoom * 100.0) } else { format!("{:.0}%  {turned}°{mark}", zoom * 100.0) };
+        let text = if turned == 0 {
+            format!("{:.0}%{mark}", zoom * 100.0)
+        } else {
+            format!("{:.0}%  {turned}°{mark}", zoom * 100.0)
+        };
         let r = ui.add_sized(vec2(74.0, 26.0), egui::Button::new(text).fill(egui::Color32::TRANSPARENT));
         egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_width(236.0);
@@ -221,24 +233,32 @@ impl App {
     fn tabs(&mut self, ui: &mut Ui) {
         let p = theme::of(ui);
         let (mut show, mut close) = (None, None);
-        ScrollArea::horizontal().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.x = 3.0;
-            for (i, s) in self.sessions.iter().enumerate() {
-                let chosen = self.current == Some(i);
-                let text = format!("{}{}", s.name, if s.editor.is_modified() { " •" } else { "" });
-                let r = ui.add(
-                    egui::Button::selectable(chosen, RichText::new(text).color(if chosen { p.text } else { p.weak }))
+        ScrollArea::horizontal().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(
+            ui,
+            |ui| {
+                ui.spacing_mut().item_spacing.x = 3.0;
+                for (i, s) in self.sessions.iter().enumerate() {
+                    let chosen = self.current == Some(i);
+                    let text = format!("{}{}", s.name, if s.editor.is_modified() { " •" } else { "" });
+                    let r = ui.add(
+                        egui::Button::selectable(
+                            chosen,
+                            RichText::new(text).color(if chosen { p.text } else { p.weak }),
+                        )
                         .fill(if chosen { p.raised } else { p.panel })
                         .truncate(),
-                );
-                if r.clicked() {
-                    show = Some(i);
+                    );
+                    if r.clicked() {
+                        show = Some(i);
+                    }
+                    if r.middle_clicked()
+                        || icon_button_sized(ui, Icon::Close, &format!("Close {}", s.name), false, 22.0).clicked()
+                    {
+                        close = Some(i);
+                    }
                 }
-                if r.middle_clicked() || icon_button_sized(ui, Icon::Close, &format!("Close {}", s.name), false, 22.0).clicked() {
-                    close = Some(i);
-                }
-            }
-        });
+            },
+        );
         if let Some(i) = show {
             self.show(Some(i));
         }
@@ -249,37 +269,40 @@ impl App {
 
     fn toolbar(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
-        ScrollArea::vertical().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 4.0;
-            for (tool, icon, c) in TOOLS {
-                let name = format!("{} ({})", c.name(), self.shortcuts.text(c));
-                let r = icon_button_sized(ui, icon, &name, self.tool == tool, 34.0);
-                if r.clicked() {
-                    // A second click shows or hides the brushes.
-                    if self.tool == tool && tool.paints() {
-                        self.settings.brush_panel = !self.settings.brush_panel;
-                    } else if self.tool != tool {
-                        self.run(&ctx, c);
+        ScrollArea::vertical().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(
+            ui,
+            |ui| {
+                ui.spacing_mut().item_spacing.y = 4.0;
+                for (tool, icon, c) in TOOLS {
+                    let name = format!("{} ({})", c.name(), self.shortcuts.text(c));
+                    let r = icon_button_sized(ui, icon, &name, self.tool == tool, 34.0);
+                    if r.clicked() {
+                        // A second click shows or hides the brushes.
+                        if self.tool == tool && tool.paints() {
+                            self.settings.brush_panel = !self.settings.brush_panel;
+                        } else if self.tool != tool {
+                            self.run(&ctx, c);
+                        }
                     }
                 }
-            }
-            if icon_button_sized(ui, Icon::Image, "Place image as layer", false, 34.0).clicked() {
-                self.run(&ctx, Command::PlaceImage);
-            }
-            ui.add_space(6.0);
-            let (first, second) = (self.color.rgb(), self.settings.second);
-            if swatch(ui, first, 34.0, "Color").clicked() {
-                toggle_dock(&mut self.settings.docks, Dock::Color);
-            }
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 1.0;
-                if swatch(ui, second, 16.0, "Second color, for gradients. Click to swap.").clicked()
-                    | icon_button_sized(ui, Icon::Swap, "Swap colors", false, 17.0).clicked()
-                {
-                    self.run(&ctx, Command::SwapColors);
+                if icon_button_sized(ui, Icon::Image, "Place image as layer", false, 34.0).clicked() {
+                    self.run(&ctx, Command::PlaceImage);
                 }
-            });
-        });
+                ui.add_space(6.0);
+                let (first, second) = (self.color.rgb(), self.settings.second);
+                if swatch(ui, first, 34.0, "Color").clicked() {
+                    toggle_dock(&mut self.settings.docks, Dock::Color);
+                }
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 1.0;
+                    if swatch(ui, second, 16.0, "Second color, for gradients. Click to swap.").clicked()
+                        | icon_button_sized(ui, Icon::Swap, "Swap colors", false, 17.0).clicked()
+                    {
+                        self.run(&ctx, Command::SwapColors);
+                    }
+                });
+            },
+        );
     }
 
     fn dock_strip(&mut self, ui: &mut Ui) {
@@ -418,7 +441,11 @@ impl App {
                 }
             }
             Tool::Fill => {
-                let all = [(FillKind::Area, "Area"), (FillKind::Linear, "Linear gradient"), (FillKind::Radial, "Radial gradient")];
+                let all = [
+                    (FillKind::Area, "Area"),
+                    (FillKind::Linear, "Linear gradient"),
+                    (FillKind::Radial, "Radial gradient"),
+                ];
                 choices(ui, &mut o.fill, &all);
                 Bar::percent("Opacity").width(W).show(ui, &mut o.fill_opacity);
                 if o.fill == FillKind::Area {
@@ -450,7 +477,11 @@ impl App {
                 Bar::percent("Opacity").width(W).show(ui, &mut o.fill_opacity);
             }
             Tool::Transform => {
-                let all = [(TransformKind::Uniform, "Uniform"), (TransformKind::Free, "Free"), (TransformKind::Distort, "Distort")];
+                let all = [
+                    (TransformKind::Uniform, "Uniform"),
+                    (TransformKind::Free, "Free"),
+                    (TransformKind::Distort, "Distort"),
+                ];
                 choices(ui, &mut o.transform, &all);
                 separator(ui);
                 let turns = [

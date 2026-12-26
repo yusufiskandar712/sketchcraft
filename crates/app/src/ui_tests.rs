@@ -9,8 +9,8 @@ use crate::tools::{FillKind, SelectKind, Tool};
 use drawcraft_core::compose::picture;
 use drawcraft_core::geom::{IRect, p2};
 use eframe::egui::{
-    self, Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, TouchDeviceId, TouchId, TouchPhase, pos2,
-    vec2,
+    self, Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, TouchDeviceId, TouchId, TouchPhase,
+    pos2, vec2,
 };
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -38,7 +38,16 @@ impl Robot {
         let ctx = Context::default();
         ctx.enable_accesskit();
         let app = App::new(&ctx, folder.clone());
-        let mut r = Self { ctx, app, time: 0.0, folder, nodes: vec![], modifiers: Modifiers::NONE, closing: false, delay: Default::default() };
+        let mut r = Self {
+            ctx,
+            app,
+            time: 0.0,
+            folder,
+            nodes: vec![],
+            modifiers: Modifiers::NONE,
+            closing: false,
+            delay: Default::default(),
+        };
         r.frames(3);
         r
     }
@@ -619,7 +628,10 @@ fn brushes_can_be_chosen_changed_and_kept() {
     let count = r.app.brushes.len();
     let spacing = r.find("Spacing").unwrap().1;
     r.click_at(spacing.left_center() + vec2(150.0, 0.0));
-    assert_ne!(r.app.settings.options.brush.spacing, r.app.brushes.iter().find(|b| b.name == "Dry ink").unwrap().spacing);
+    assert_ne!(
+        r.app.settings.options.brush.spacing,
+        r.app.brushes.iter().find(|b| b.name == "Dry ink").unwrap().spacing
+    );
     r.click("Save as new");
     assert_eq!((r.app.brushes.len(), r.app.brushes.last().unwrap().name.as_str()), (count + 1, "Dry ink 2"));
     r.click("Back to the brushes");

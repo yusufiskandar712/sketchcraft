@@ -9,8 +9,8 @@ use drawcraft_core::blend::Blend;
 use drawcraft_core::doc::{Layer, LayerId, LayerMask, Props};
 use drawcraft_core::edit::{Editor, Place};
 use eframe::egui::{
-    self, Align, Align2, Color32, Id, Layout, Rect, ScrollArea, Sense, Stroke, StrokeKind, Ui, WidgetInfo, Role,
-    pos2, vec2,
+    self, Align, Align2, Color32, Id, Layout, Rect, Role, ScrollArea, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2,
+    vec2,
 };
 
 pub fn blend_menu(ui: &mut Ui, id: &str, value: &mut Blend, group: bool) -> bool {
@@ -146,7 +146,13 @@ impl App {
         let name = &row.props.name;
         r.widget_info(|| WidgetInfo::selected(Role::Button, true, chosen, format!("Layer {name}")));
         let painter = ui.painter_at(rect);
-        let back = if chosen { p.chosen } else if r.hovered() { p.hover } else { Color32::TRANSPARENT };
+        let back = if chosen {
+            p.chosen
+        } else if r.hovered() {
+            p.hover
+        } else {
+            Color32::TRANSPARENT
+        };
         painter.rect_filled(rect, 7.0, back);
         let weak = if row.hidden { p.weak.gamma_multiply(0.6) } else { p.weak };
         let text = if row.hidden { p.weak } else { p.text };
@@ -228,9 +234,11 @@ impl App {
         }
 
         let mut right = rect.right() - 6.0;
-        for (on, icon) in
-            [(row.props.locked, Icon::Lock), (row.props.alpha_lock, Icon::Alpha), (row.props.reference, Icon::Reference)]
-        {
+        for (on, icon) in [
+            (row.props.locked, Icon::Lock),
+            (row.props.alpha_lock, Icon::Alpha),
+            (row.props.reference, Icon::Reference),
+        ] {
             if on {
                 right -= 15.0;
                 icons::paint(&painter, square(right, 14.0), icon, weak);
@@ -254,7 +262,8 @@ impl App {
             self.renaming = Some((id, typed));
             return;
         }
-        let small = row.props.blend != Blend::Normal && row.props.blend != Blend::PassThrough || row.props.opacity < 0.995;
+        let small =
+            row.props.blend != Blend::Normal && row.props.blend != Blend::PassThrough || row.props.opacity < 0.995;
         let font = egui::TextStyle::Body.resolve(ui.style());
         let names = ui.painter_at(place);
         let y = rect.center().y - if small { 7.0 } else { 0.0 };

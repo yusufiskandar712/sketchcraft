@@ -178,7 +178,8 @@ impl<'a> Chunks<'a> {
 }
 
 fn read_head(data: &[u8]) -> Result<Head, String> {
-    let head: Head = serde_json::from_slice(data).map_err(|e| format!("The description of the drawing is damaged: {e}"))?;
+    let head: Head =
+        serde_json::from_slice(data).map_err(|e| format!("The description of the drawing is damaged: {e}"))?;
     check_size(head.width, head.height)?;
     Ok(head)
 }
@@ -284,10 +285,9 @@ fn build(
         }
         let mut props = h.props;
         props.opacity = if props.opacity.is_finite() { props.opacity.clamp(0.0, 1.0) } else { 1.0 };
-        let mask = h.mask.map(|m| LayerMask {
-            tiles: veils.remove(&h.id).unwrap_or_else(|| TileMap::new(255)),
-            enabled: m.enabled,
-        });
+        let mask = h
+            .mask
+            .map(|m| LayerMask { tiles: veils.remove(&h.id).unwrap_or_else(|| TileMap::new(255)), enabled: m.enabled });
         let content = match h.layers {
             Some(c) => Content::Group(build(c, pixels, veils, seen, depth + 1)?),
             None => Content::Raster(pixels.remove(&h.id).unwrap_or_default()),
@@ -422,7 +422,9 @@ mod tests {
             out
         };
         let head = |w: u32, id: u64| {
-            format!(r#"{{"width":{w},"height":10,"ppi":72,"paper":null,"next_id":0,"layers":[{{"id":{id}}},{{"id":2,"opacity":7}}]}}"#)
+            format!(
+                r#"{{"width":{w},"height":10,"ppi":72,"paper":null,"next_id":0,"layers":[{{"id":{id}}},{{"id":2,"opacity":7}}]}}"#
+            )
         };
         assert!(from_bytes(&make(&head(4_000_000_000, 1), &[])).is_err());
         assert!(from_bytes(&make(&head(10, 2), &[])).is_err(), "two layers with one number");

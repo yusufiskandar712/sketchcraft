@@ -3,8 +3,8 @@
 use crate::icons::{self, Icon};
 use crate::theme;
 use eframe::egui::{
-    self, Align, Align2, Color32, CornerRadius, Layout, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui,
-    WidgetInfo, Role, pos2, vec2,
+    self, Align, Align2, Color32, CornerRadius, Layout, Rect, Response, RichText, Role, Sense, Stroke, StrokeKind, Ui,
+    WidgetInfo, pos2, vec2,
 };
 use std::ops::RangeInclusive;
 
@@ -130,7 +130,11 @@ impl<'a> Bar<'a> {
             let mut fill = rect;
             fill.set_width(rect.width() * part(*value));
             painter.rect_filled(fill, 6.0, p.chosen);
-            painter.vline(fill.right().clamp(rect.left() + 1.0, rect.right() - 1.0), rect.shrink(5.0).y_range(), Stroke::new(2.0, p.accent));
+            painter.vline(
+                fill.right().clamp(rect.left() + 1.0, rect.right() - 1.0),
+                rect.shrink(5.0).y_range(),
+                Stroke::new(2.0, p.accent),
+            );
             let font = egui::TextStyle::Body.resolve(ui.style());
             let color = if ui.is_enabled() { p.text } else { p.weak };
             painter.text(rect.left_center() + vec2(9.0, 0.0), Align2::LEFT_CENTER, self.name, font.clone(), color);

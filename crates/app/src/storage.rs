@@ -18,13 +18,33 @@ pub struct Entry {
 }
 
 pub enum Message {
-    Saved { session: u64, revision: u64, path: PathBuf, result: Result<(), String> },
-    Recovery { session: u64, revision: u64, result: Result<(), String> },
-    Exported { path: PathBuf, result: Result<(), String> },
-    Opened { path: PathBuf, recovered: bool, result: Result<Opened, String> },
+    Saved {
+        session: u64,
+        revision: u64,
+        path: PathBuf,
+        result: Result<(), String>,
+    },
+    Recovery {
+        session: u64,
+        revision: u64,
+        result: Result<(), String>,
+    },
+    Exported {
+        path: PathBuf,
+        result: Result<(), String>,
+    },
+    Opened {
+        path: PathBuf,
+        recovered: bool,
+        result: Result<Opened, String>,
+    },
     /// The library and the deleted drawings, newest first.
     Listed(Vec<Entry>, Vec<Entry>),
-    Thumbnail { path: PathBuf, changed: SystemTime, result: Option<(u32, u32, ColorImage)> },
+    Thumbnail {
+        path: PathBuf,
+        changed: SystemTime,
+        result: Option<(u32, u32, ColorImage)>,
+    },
 }
 
 pub struct Opened {
@@ -126,9 +146,8 @@ pub fn read(path: &Path) -> Result<Opened, String> {
     let data = std::fs::read(path).map_err(|e| format!("{} cannot be read: {e}", path.display()))?;
     if path.extension().is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION)) {
         let (doc, lost) = format::from_bytes(&data)?;
-        let note = (lost > 0).then(|| {
-            format!("This file is damaged. {lost} of its parts could not be read; everything else is here.")
-        });
+        let note = (lost > 0)
+            .then(|| format!("This file is damaged. {lost} of its parts could not be read; everything else is here."));
         return Ok(Opened { doc, is_drawing: true, note });
     }
     let (w, h, pixels, note) = image_io::open(&data)?;
@@ -220,8 +239,16 @@ pub fn clean_name(name: &str) -> String {
     let kept = kept.trim().trim_end_matches('.').trim();
     let stem = kept.split('.').next().unwrap_or("").to_ascii_uppercase();
     let reserved = ["CON", "PRN", "AUX", "NUL"].contains(&stem.as_str())
-        || (stem.len() == 4 && (stem.starts_with("COM") || stem.starts_with("LPT")) && stem.as_bytes()[3].is_ascii_digit());
-    if kept.is_empty() { "Untitled".into() } else if reserved { format!("{kept}_") } else { kept.into() }
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.as_bytes()[3].is_ascii_digit());
+    if kept.is_empty() {
+        "Untitled".into()
+    } else if reserved {
+        format!("{kept}_")
+    } else {
+        kept.into()
+    }
 }
 
 /// A file that does not exist yet: "Name", "Name 2", "Name 3"…
@@ -296,9 +323,14 @@ mod tests {
 
     #[test]
     fn names() {
-        for (name, want) in
-            [("a/b:c", "abc"), ("  x. ", "x"), ("", "Untitled"), ("con", "con_"), ("COM1.x", "COM1.x_"), ("Ünï 絵", "Ünï 絵")]
-        {
+        for (name, want) in [
+            ("a/b:c", "abc"),
+            ("  x. ", "x"),
+            ("", "Untitled"),
+            ("con", "con_"),
+            ("COM1.x", "COM1.x_"),
+            ("Ünï 絵", "Ünï 絵"),
+        ] {
             assert_eq!(clean_name(name), want);
         }
     }

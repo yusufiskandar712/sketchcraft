@@ -564,7 +564,9 @@ impl Editor {
             let pixels = layer.pixels_mut().expect("it can be painted on");
             match selection {
                 None => *pixels = Pixels::default(),
-                Some(m) => each(pixels, m.bounds(), |x, y, v| *v = to_px(from_px(*v).map(|c| c * (1.0 - m.part(x, y))))),
+                Some(m) => {
+                    each(pixels, m.bounds(), |x, y, v| *v = to_px(from_px(*v).map(|c| c * (1.0 - m.part(x, y)))))
+                }
             }
             Ok(())
         })
@@ -643,7 +645,8 @@ impl Editor {
     /// What is selected on the active layer, or on all layers together.
     pub fn copy(&self, all: bool) -> Result<Clip, String> {
         let doc = &self.state.doc;
-        let layers = if all { doc.layers.as_slice() } else { self.active().map(std::slice::from_ref).unwrap_or_default() };
+        let layers =
+            if all { doc.layers.as_slice() } else { self.active().map(std::slice::from_ref).unwrap_or_default() };
         let mut pixels = to_tiles(layers, doc.rect());
         if let Some(m) = &self.state.selection {
             each(&mut pixels, doc.rect(), |x, y, v| *v = to_px(from_px(*v).map(|c| c * m.part(x, y))));
@@ -898,7 +901,11 @@ impl Editor {
         })
     }
 
-    fn with_mask(&mut self, name: &str, change: impl FnOnce(IRect, &mut Option<LayerMask>, &mut Content) -> Done) -> Done {
+    fn with_mask(
+        &mut self,
+        name: &str,
+        change: impl FnOnce(IRect, &mut Option<LayerMask>, &mut Content) -> Done,
+    ) -> Done {
         self.edit(name, |s| {
             let rect = s.doc.rect();
             let layer = s.doc.find_mut(s.active).ok_or("Select a layer first.")?;
@@ -1194,7 +1201,10 @@ fn difference(a: &Document, b: &Document) -> IRect {
     for ((da, a), (db, b)) in fa.into_iter().zip(fb) {
         let named = |p: &Props| Props { name: String::new(), ..p.clone() };
         let mask = |l: &Layer| l.mask.as_ref().map(|m| m.enabled);
-        if (da, a.id, mask(a)) != (db, b.id, mask(b)) || named(&a.props) != named(&b.props) || a.is_group() != b.is_group() {
+        if (da, a.id, mask(a)) != (db, b.id, mask(b))
+            || named(&a.props) != named(&b.props)
+            || a.is_group() != b.is_group()
+        {
             return all;
         }
         let mut add = |(x, y): Key| out = out.union(IRect::new(x * size, y * size, (x + 1) * size, (y + 1) * size));
@@ -1220,7 +1230,8 @@ fn changed_bytes(old: &State, new: &State) -> usize {
         }
         if let Some(m) = &l.mask {
             let same = now.and_then(|l| l.mask.as_ref());
-            let tiles = same.map_or(m.tiles.len(), |n| m.tiles.changed(&n.tiles).filter(|k| m.tiles.get(*k).is_some()).count());
+            let tiles =
+                same.map_or(m.tiles.len(), |n| m.tiles.changed(&n.tiles).filter(|k| m.tiles.get(*k).is_some()).count());
             bytes += tiles * crate::tiles::AREA;
         }
     }

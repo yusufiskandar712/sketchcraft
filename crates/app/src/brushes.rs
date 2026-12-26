@@ -14,8 +14,8 @@ use drawcraft_core::presets;
 use drawcraft_core::stroke::{Sample, preview};
 use drawcraft_core::texture::{Grain, Tip};
 use eframe::egui::{
-    self, Align2, Color32, ColorImage, Context, Id, Rect, ScrollArea, Sense, StrokeKind, TextureHandle, TextureOptions,
-    Ui, WidgetInfo, Role, pos2, vec2,
+    self, Align2, Color32, ColorImage, Context, Id, Rect, Role, ScrollArea, Sense, StrokeKind, TextureHandle,
+    TextureOptions, Ui, WidgetInfo, pos2, vec2,
 };
 use std::collections::HashMap;
 
@@ -91,10 +91,16 @@ impl App {
                 }
             });
         });
-        let field = egui::TextEdit::singleline(&mut self.brush_panel.search).hint_text("Search").margin(vec2(26.0, 4.0));
+        let field =
+            egui::TextEdit::singleline(&mut self.brush_panel.search).hint_text("Search").margin(vec2(26.0, 4.0));
         let r = ui.add_sized(vec2(ui.available_width(), 26.0), field);
         r.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, "Search brushes"));
-        icons::paint(ui.painter(), Rect::from_center_size(r.rect.left_center() + vec2(14.0, 0.0), vec2(15.0, 15.0)), Icon::Search, p.weak);
+        icons::paint(
+            ui.painter(),
+            Rect::from_center_size(r.rect.left_center() + vec2(14.0, 0.0), vec2(15.0, 15.0)),
+            Icon::Search,
+            p.weak,
+        );
 
         let mut names = vec![ALL.to_owned(), FAVORITES.to_owned()];
         for b in &self.brushes {
@@ -142,7 +148,13 @@ impl App {
         let chosen = self.settings.options.brush_of(self.tool).name == b.name;
         let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), high), Sense::click());
         r.widget_info(|| WidgetInfo::selected(Role::Button, true, chosen, format!("Brush {}", b.name)));
-        let back = if chosen { p.chosen } else if r.hovered() { p.hover } else { p.raised };
+        let back = if chosen {
+            p.chosen
+        } else if r.hovered() {
+            p.hover
+        } else {
+            p.raised
+        };
         ui.painter().rect_filled(rect, 7.0, back);
         let picture = self.brush_panel.picture(ui.ctx(), &b.name, &b);
         let at = Rect::from_min_size(rect.min + vec2(6.0, 15.0), vec2(PICTURE[0] as f32, PICTURE[1] as f32));
@@ -180,7 +192,10 @@ impl App {
             }
             if entry(ui, "Delete", "") {
                 self.brushes.remove(i);
-                self.tell(format!("Deleted {}. \"Restore original brushes\" brings back brushes that came with DrawCraft.", b.name));
+                self.tell(format!(
+                    "Deleted {}. \"Restore original brushes\" brings back brushes that came with DrawCraft.",
+                    b.name
+                ));
             }
         });
     }
@@ -267,7 +282,11 @@ impl App {
             ui.spacing_mut().item_spacing.x = 4.0;
             let now = self.settings.options.brush_of(self.tool).clone();
             let changed = place.is_none_or(|i| self.brushes[i] != now);
-            if ui.add_enabled(changed && place.is_some(), egui::Button::new("Update")).on_hover_text("Changes the brush in the library").clicked() {
+            if ui
+                .add_enabled(changed && place.is_some(), egui::Button::new("Update"))
+                .on_hover_text("Changes the brush in the library")
+                .clicked()
+            {
                 if let Some(i) = place {
                     self.brushes[i] = now.clone();
                     self.tell(format!("Updated {}", now.name));
@@ -353,7 +372,13 @@ impl App {
         ui.painter().rect_stroke(rect, 4.0, egui::Stroke::new(1.0, p.line), StrokeKind::Outside);
         if t.editor.steps().0 == 0 && !t.drawing {
             let font = egui::TextStyle::Body.resolve(ui.style());
-            ui.painter().text(rect.center(), Align2::CENTER_CENTER, "Try the brush here", font, Color32::from_gray(110));
+            ui.painter().text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                "Try the brush here",
+                font,
+                Color32::from_gray(110),
+            );
         } else {
             let clear = Rect::from_min_size(rect.right_top() + vec2(-24.0, 2.0), vec2(22.0, 22.0));
             let c = ui.interact(clear, Id::unique("clear trial"), Sense::click()).on_hover_text("Clear");
@@ -368,10 +393,13 @@ impl App {
 
 fn settings(ui: &mut Ui, b: &mut Brush) {
     let section = |ui: &mut Ui, name: &str, open: bool, add: &mut dyn FnMut(&mut Ui)| {
-        egui::CollapsingHeader::new(egui::RichText::new(name).font(theme::bold(12.5))).default_open(open).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 4.0;
-            add(ui);
-        });
+        egui::CollapsingHeader::new(egui::RichText::new(name).font(theme::bold(12.5))).default_open(open).show(
+            ui,
+            |ui| {
+                ui.spacing_mut().item_spacing.y = 4.0;
+                add(ui);
+            },
+        );
     };
     section(ui, "Tip", true, &mut |ui| {
         row(ui, "Shape", |ui| pick(ui, "tip", &mut b.tip, "Tip", &Tip::ALL.map(|t| (t, t.name()))));

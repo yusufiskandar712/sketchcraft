@@ -196,14 +196,37 @@ pub enum Grab {
 }
 
 pub enum Drag {
-    Stroke { first: Sample, line: bool, strongest: f32, along: Along },
-    Area { points: Vec<P2>, how: Combine },
+    Stroke {
+        first: Sample,
+        line: bool,
+        strongest: f32,
+        along: Along,
+    },
+    Area {
+        points: Vec<P2>,
+        how: Combine,
+    },
     /// Things that happen when the pen goes up, if it did not move away.
-    Click { point: P2, how: Combine },
-    Shape { a: P2, b: P2 },
-    Gradient { a: P2, b: P2 },
-    Transform { grab: Grab, start: [P2; 4], from: P2 },
-    Liquify { last: P2 },
+    Click {
+        point: P2,
+        how: Combine,
+    },
+    Shape {
+        a: P2,
+        b: P2,
+    },
+    Gradient {
+        a: P2,
+        b: P2,
+    },
+    Transform {
+        grab: Grab,
+        start: [P2; 4],
+        from: P2,
+    },
+    Liquify {
+        last: P2,
+    },
     Pick,
     /// The middle of the symmetry.
     Center,
@@ -252,7 +275,9 @@ impl App {
         self.drag = match tool {
             Tool::Brush | Tool::Eraser | Tool::Smudge => {
                 let (kind, brush) = match tool {
-                    Tool::Eraser => (edit::Tool::Erase, if self.tool == Tool::Brush { &options.brush } else { &options.eraser }),
+                    Tool::Eraser => {
+                        (edit::Tool::Erase, if self.tool == Tool::Brush { &options.brush } else { &options.eraser })
+                    }
                     Tool::Smudge => (edit::Tool::Smudge(options.smudge_strength), &options.smudge),
                     _ => (edit::Tool::Paint, if self.tool == Tool::Eraser { &options.eraser } else { &options.brush }),
                 };
@@ -312,10 +337,8 @@ impl App {
         let e = &mut s.editor;
         match &mut drag {
             Drag::Stroke { first, line, strongest, along } => {
-                let mut samples: Vec<_> = points
-                    .iter()
-                    .map(|p| Sample { p: p.at, pressure: curve.apply(p.pressure), t: p.t })
-                    .collect();
+                let mut samples: Vec<_> =
+                    points.iter().map(|p| Sample { p: p.at, pressure: curve.apply(p.pressure), t: p.t }).collect();
                 *strongest = samples.iter().fold(*strongest, |a, s| a.max(s.pressure));
                 if *line {
                     let mut end = grid.snap(last.at);
@@ -396,7 +419,9 @@ impl App {
             }
             Drag::Area { points, how } => {
                 let line = selection_line(options.select, &points, held);
-                if IRect::around(line.iter().copied()).w().max(IRect::around(line.iter().copied()).h()) as f32 * zoom < 5.0 {
+                if IRect::around(line.iter().copied()).w().max(IRect::around(line.iter().copied()).h()) as f32 * zoom
+                    < 5.0
+                {
                     // A click next to the selection removes it.
                     if how == Combine::Replace { e.deselect() } else { Ok(()) }
                 } else {
@@ -426,7 +451,10 @@ impl App {
                 painted = true;
                 let kind = if options.fill == FillKind::Radial { GradientKind::Radial } else { GradientKind::Linear };
                 let part = options.fill_opacity;
-                e.fill_selection("Gradient", Paint::Gradient { kind, from: a, to: b, start: (color, part), end: (second, part) })
+                e.fill_selection(
+                    "Gradient",
+                    Paint::Gradient { kind, from: a, to: b, start: (color, part), end: (second, part) },
+                )
             }
             Drag::Pick => {
                 self.remember_color();
@@ -689,7 +717,8 @@ mod tests {
 
     #[test]
     fn options_are_corrected() {
-        let o: Options = serde_json::from_str(r#"{"shape_width": -4, "grid": {"spacing": 0}, "bucket": {"gap": 9999}}"#).unwrap();
+        let o: Options =
+            serde_json::from_str(r#"{"shape_width": -4, "grid": {"spacing": 0}, "bucket": {"gap": 9999}}"#).unwrap();
         let o = o.checked();
         assert_eq!((o.shape_width, o.grid.spacing, o.bucket.gap), (1.0, 4.0, 40.0));
         assert_eq!(Options::default().brush.name, "Studio liner");

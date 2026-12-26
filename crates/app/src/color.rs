@@ -6,9 +6,7 @@ use crate::settings::Swatches;
 use crate::theme;
 use crate::widgets::{Bar, color32, hint, icon_button_sized, swatch};
 use drawcraft_core::color::{Harmony, Hsv, hex, parse_hex};
-use eframe::egui::{
-    self, Color32, Id, Mesh, Pos2, Rect, Sense, Shape, Stroke, Ui, WidgetInfo, Role, pos2, vec2,
-};
+use eframe::egui::{self, Color32, Id, Mesh, Pos2, Rect, Role, Sense, Shape, Stroke, Ui, WidgetInfo, pos2, vec2};
 use std::f32::consts::TAU;
 
 fn ring_and_square(ui: &mut Ui, color: &mut Hsv, size: f32) -> bool {
@@ -72,7 +70,11 @@ fn ring_and_square(ui: &mut Ui, color: &mut Hsv, size: f32) -> bool {
         painter.circle_stroke(at, r, Stroke::new(3.0, Color32::from_black_alpha(120)));
         painter.circle_stroke(at, r, Stroke::new(1.6, Color32::WHITE));
     };
-    mark(c + egui::Vec2::angled(color.h * TAU) * ((outer + inner) / 2.0), 6.5, color32(Hsv { h: color.h, s: 1.0, v: 1.0 }.rgb()));
+    mark(
+        c + egui::Vec2::angled(color.h * TAU) * ((outer + inner) / 2.0),
+        6.5,
+        color32(Hsv { h: color.h, s: 1.0, v: 1.0 }.rgb()),
+    );
     let at = pos2(egui::lerp(square.x_range(), color.s), egui::lerp(square.y_range(), 1.0 - color.v));
     mark(at, 6.5, color32(color.rgb()));
     *color != old
@@ -152,7 +154,8 @@ impl App {
 
     fn saved_colors(&mut self, ui: &mut Ui) {
         let id = Id::unique("which swatches");
-        let mut which = ui.data(|d| d.get_temp::<usize>(id)).unwrap_or(0).min(self.settings.swatches.len().saturating_sub(1));
+        let mut which =
+            ui.data(|d| d.get_temp::<usize>(id)).unwrap_or(0).min(self.settings.swatches.len().saturating_sub(1));
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
             let names: Vec<_> = self.settings.swatches.iter().map(|s| s.name.clone()).collect();
