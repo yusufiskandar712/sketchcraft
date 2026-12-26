@@ -1,0 +1,53 @@
+# DrawCraft
+
+A program for drawing and painting on Windows, written from scratch in Rust.
+
+- 27 brushes with pressure, taper, scatter, grain, smudging and color mixing. Every setting can be changed and tried out.
+- Layers, groups, masks, clipping, 27 blend modes.
+- Selections, transformation with perspective, liquify, fill that closes gaps, gradients, shapes.
+- Symmetry with up to 24 copies, square and isometric grids that strokes can follow.
+- Its own safe file format, recovery after a crash, export to PNG, JPEG, WebP, TIFF and BMP.
+- Works without an account and without the internet.
+
+DrawCraft is not made by Adobe and has nothing to do with Adobe. How it was built without copying anything is written in [docs/CLEAN_ROOM_PROTOCOL.md](docs/CLEAN_ROOM_PROTOCOL.md).
+
+## State
+
+Version 0.1.0. Painting, layers and editing work. Vector layers, watercolor, oil, text, animation and PSD files are **not** built yet; the program has no buttons for them. The complete list is in [docs/FEATURE_PARITY_MATRIX.md](docs/FEATURE_PARITY_MATRIX.md), what is known to be wrong in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+
+## Build and start
+
+Needs Rust 1.95 or newer.
+
+```
+cargo run --release -p drawcraft
+```
+
+The program is one file, `target/release/drawcraft.exe`. It can also open files: `drawcraft picture.png drawing.drawcraft`.
+
+Drawings are stored in `Documents\DrawCraft` (Settings > Folder for drawings), settings in `%APPDATA%\DrawCraft`. To keep everything in another place, set the environment variable `DRAWCRAFT_HOME` to a folder.
+
+The scripts `test.sh`, `check.sh`, `capture.sh` and `licenses.sh` are for Git Bash and set the paths of the Rust installation on the computer where DrawCraft is made. On other computers use `cargo test` directly.
+
+## First steps
+
+1. Choose a size on the home screen.
+2. Paint. `B` brush, `E` eraser, `S` smudge, `[` and `]` change the size, Alt picks a color.
+3. Wheel zooms, Space moves the drawing, Shift and Space turn it.
+4. `Tab` hides everything except the drawing.
+
+All keys are in Settings > Shortcuts and can be changed there.
+
+## Where things are
+
+| Folder | Content |
+| --- | --- |
+| `crates/core` | The engine: brushes, layers, files. No windows, no user interface |
+| `crates/app` | The program |
+| `docs` | Requirements, specifications, architecture, tests, clean-room log |
+
+Start with [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Libraries: [docs/DEPENDENCY_LICENSES.md](docs/DEPENDENCY_LICENSES.md).

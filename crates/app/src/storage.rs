@@ -6,6 +6,7 @@ use drawcraft_core::image_io::{self, Export};
 use eframe::egui::{self, ColorImage};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::SystemTime;
 
@@ -35,6 +36,8 @@ pub struct Opened {
 
 pub struct Jobs {
     ctx: egui::Context,
+    /// One more owner for every file that is being written.
+    writing: Arc<()>,
     send: Sender<Message>,
     pub receive: Receiver<Message>,
 }
@@ -42,7 +45,7 @@ pub struct Jobs {
 impl Jobs {
     pub fn new(ctx: &egui::Context) -> Self {
         let (send, receive) = channel();
-        Self { ctx: ctx.clone(), send, receive }
+        Self { ctx: ctx.clone(), writing: Arc::new(()), send, receive }
     }
 
     fn run(&self, work: impl FnOnce(&dyn Fn(Message)) + Send + 'static) {
@@ -56,17 +59,32 @@ impl Jobs {
         });
     }
 
-    pub fn save(&self, session: u64, revision: u64, doc: Document, path: PathBuf) {
+    fn write(&self, work: impl FnOnce(&dyn Fn(Message)) + Send + 'static) {
+        let writing = self.writing.clone();
         self.run(move |done| {
+            work(done);
+            drop(writing);
+        });
+    }
+
+    /// Waits until all files are written. For the end of the program.
+    pub fn finish(&self) {
+        while Arc::strong_count(&self.writing) > 1 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    pub fn save(&self, session: u64, revision: u64, doc: Document, path: PathBuf) {
+        self.write(move |done| {
             let result = write_drawing(&doc, &path);
             done(Message::Saved { session, revision, path, result });
         });
     }
     pub fn save_recovery(&self, session: u64, revision: u64, doc: Document, path: PathBuf) {
-        self.run(move |done| done(Message::Recovery { session, revision, result: write_drawing(&doc, &path) }));
+        self.write(move |done| done(Message::Recovery { session, revision, result: write_drawing(&doc, &path) }));
     }
     pub fn export(&self, doc: Document, how: Export, path: PathBuf) {
-        self.run(move |done| {
+        self.write(move |done| {
             let result = image_io::export(&doc, how).and_then(|data| write_file(&path, &data));
             done(Message::Exported { path, result });
         });
@@ -207,11 +225,12 @@ pub fn clean_name(name: &str) -> String {
 }
 
 /// A file that does not exist yet: "Name", "Name 2", "Name 3"…
-pub fn free_path(folder: &Path, name: &str) -> PathBuf {
+/// A path that no file has. `taken` are paths that will have one soon.
+pub fn free_path(folder: &Path, name: &str, taken: &[PathBuf]) -> PathBuf {
     let name = clean_name(name);
     (1..)
         .map(|i| folder.join(if i == 1 { format!("{name}.{EXTENSION}") } else { format!("{name} {i}.{EXTENSION}") }))
-        .find(|p| !p.exists())
+        .find(|p| !p.exists() && !taken.contains(p))
         .expect("there is always another number")
 }
 
@@ -219,7 +238,7 @@ pub fn free_path(folder: &Path, name: &str) -> PathBuf {
 pub fn move_to(path: &Path, folder: &Path) -> Result<PathBuf, String> {
     let name = path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     std::fs::create_dir_all(folder).map_err(|e| format!("The folder {} was not made: {e}", folder.display()))?;
-    let to = free_path(folder, &name);
+    let to = free_path(folder, &name, &[]);
     let moved = std::fs::rename(path, &to).or_else(|_| {
         // Another disk.
         std::fs::copy(path, &to)?;
@@ -243,7 +262,7 @@ pub fn rename(path: &Path, name: &str) -> Result<PathBuf, String> {
 
 pub fn duplicate(path: &Path) -> Result<PathBuf, String> {
     let name = path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let to = free_path(path.parent().unwrap_or(Path::new("")), &format!("{name} copy"));
+    let to = free_path(path.parent().unwrap_or(Path::new("")), &format!("{name} copy"), &[]);
     std::fs::copy(path, &to).map(|_| to).map_err(|e| format!("The drawing was not copied: {e}"))
 }
 
@@ -289,9 +308,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("drawcraft-storage-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let doc = Document::new(40, 30, 72.0, Some([1.0; 3]));
-        let a = free_path(&dir, "A");
+        let a = free_path(&dir, "A", &[]);
         write_drawing(&doc, &a).unwrap();
-        assert_eq!(free_path(&dir, "A"), dir.join("A 2.drawcraft"));
+        assert_eq!(free_path(&dir, "A", &[]), dir.join("A 2.drawcraft"));
+        assert_eq!(free_path(&dir, "A", &[dir.join("A 2.drawcraft")]), dir.join("A 3.drawcraft"));
         let b = duplicate(&a).unwrap();
         assert_eq!(b, dir.join("A copy.drawcraft"));
         assert!(rename(&b, "A").is_err());

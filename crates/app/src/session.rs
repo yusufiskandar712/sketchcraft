@@ -109,7 +109,10 @@ pub struct Session {
     pub fit: bool,
     /// Groups that do not show their layers.
     pub closed: HashSet<LayerId>,
-    pub saving: bool,
+    /// Where it is being written at the moment.
+    pub saving: Option<PathBuf>,
+    /// Saves once more after that, and where.
+    pub again: Option<Option<PathBuf>>,
     /// The step that is in the recovery file, and when it was written.
     pub recovery: (u64, Instant),
     pub recovery_file: Option<PathBuf>,
@@ -133,7 +136,8 @@ impl Session {
             view,
             fit: true,
             closed: HashSet::new(),
-            saving: false,
+            saving: None,
+            again: None,
             recovery: (0, Instant::now()),
             recovery_file: None,
             tiles: HashMap::new(),

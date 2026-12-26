@@ -23,6 +23,8 @@ struct Robot {
     /// Name, place, and whether it is on.
     nodes: Vec<(String, Rect, Option<bool>, bool)>,
     modifiers: Modifiers,
+    /// The window is asked to close.
+    closing: bool,
 }
 
 impl Robot {
@@ -34,7 +36,7 @@ impl Robot {
         let ctx = Context::default();
         ctx.enable_accesskit();
         let app = App::new(&ctx, folder.clone());
-        let mut r = Self { ctx, app, time: 0.0, folder, nodes: vec![], modifiers: Modifiers::NONE };
+        let mut r = Self { ctx, app, time: 0.0, folder, nodes: vec![], modifiers: Modifiers::NONE, closing: false };
         r.frames(3);
         r
     }
@@ -56,6 +58,10 @@ impl Robot {
             events,
             ..RawInput::default()
         };
+        let mut input = input;
+        if self.closing {
+            input.viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
+        }
         let app = &mut self.app;
         let mut output = self.ctx.run_ui(input, |ui| app.frame_ui(ui));
         if let Some(update) = output.platform_output.accesskit_update.take() {
@@ -205,6 +211,78 @@ fn unsaved_work_is_never_closed_without_a_question() {
     r.key(Key::Enter, Modifiers::NONE);
     r.wait("saving", |a| a.sessions.is_empty());
     assert!(r.folder.join("Library/Untitled.drawcraft").exists());
+}
+
+#[test]
+fn quitting_saves_every_drawing_to_its_own_file() {
+    let mut r = Robot::with_drawing("quit");
+    r.simple_brush(20.0);
+    // A second drawing with the same name, as when a picture is opened twice.
+    for x in [100.0, 300.0] {
+        let (a, b) = (r.to(x, 100.0), r.to(x + 30.0, 100.0));
+        r.drag(&[a, b]);
+        if x == 100.0 {
+            r.app.add(drawcraft_core::doc::Document::new(400, 300, 72.0, Some([1.0; 3])), "Untitled".into());
+            r.frames(3);
+        }
+    }
+    r.closing = true;
+    r.frames(1);
+    r.closing = false;
+    assert!(matches!(r.app.dialog, Some(Dialog::Quit)));
+    let ctx = r.ctx.clone();
+    r.app.dialog = None;
+    r.app.quit_answer(&ctx, true);
+    // Impatient people click again. The question does not come back, and nothing is lost.
+    r.closing = true;
+    r.frames(1);
+    r.closing = false;
+    assert!(r.app.dialog.is_none() || r.app.sessions.iter().all(|s| s.saving.is_none()));
+    r.wait("both files", |a| a.sessions.iter().all(|s| !s.editor.is_modified()));
+    let paths: Vec<_> = r.app.sessions.iter().map(|s| s.path.clone().unwrap()).collect();
+    assert_ne!(paths[0], paths[1]);
+    for (path, x) in paths.iter().zip([115, 315]) {
+        let doc = crate::storage::read(path).unwrap().doc;
+        assert!(picture(&doc, IRect::new(x, 100, x + 1, 101))[0][1] < 0.01, "{}", path.display());
+    }
+}
+
+#[test]
+fn saving_twice_at_once_makes_one_file_with_the_last_state() {
+    let mut r = Robot::with_drawing("twice");
+    r.simple_brush(20.0);
+    let ctx = r.ctx.clone();
+    for y in [50.0, 100.0, 150.0] {
+        let (a, b) = (r.to(100.0, y), r.to(200.0, y));
+        r.drag(&[a, b]);
+        r.app.run(&ctx, Command::Save);
+    }
+    r.wait("saving", |a| a.sessions.iter().all(|s| s.saving.is_none() && !s.editor.is_modified()));
+    let files = crate::storage::drawings(&r.app.settings.library);
+    assert_eq!(files.len(), 1);
+    let doc = crate::storage::read(&files[0].path).unwrap().doc;
+    assert!(picture(&doc, IRect::new(150, 150, 151, 151))[0][1] < 0.01);
+}
+
+#[test]
+fn a_damaged_file_is_not_replaced() {
+    let mut r = Robot::with_drawing("damaged");
+    r.simple_brush(150.0);
+    let (a, b) = (r.to(80.0, 100.0), r.to(320.0, 200.0));
+    r.drag(&[a, b]);
+    let path = r.folder.join("Library/Old.drawcraft");
+    crate::storage::write_drawing(r.app.session().unwrap().editor.doc(), &path).unwrap();
+    let mut bytes = std::fs::read(&path).unwrap();
+    let place = bytes.len() - 60;
+    bytes[place] ^= 255;
+    std::fs::write(&path, &bytes).unwrap();
+    r.app.open(&path);
+    r.wait("opening", |a| a.sessions.len() == 2);
+    let ctx = r.ctx.clone();
+    r.app.run(&ctx, Command::Save);
+    r.wait("saving", |a| !a.session().unwrap().editor.is_modified());
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    assert_eq!(r.app.session().unwrap().name, "Old 2");
 }
 
 #[test]

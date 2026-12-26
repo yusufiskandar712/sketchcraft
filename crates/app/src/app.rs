@@ -219,11 +219,21 @@ impl App {
     }
 
     fn save(&mut self, i: usize, to: Option<PathBuf>) {
-        let library = self.settings.library.clone();
+        let others = self.sessions.iter().enumerate().filter(|(k, _)| *k != i);
+        let taken: Vec<_> = others.flat_map(|(_, s)| [s.path.clone(), s.saving.clone()]).flatten().collect();
         let Some(s) = self.sessions.get_mut(i) else { return };
         s.editor.finish();
-        let path = to.or_else(|| s.path.clone()).unwrap_or_else(|| storage::free_path(&library, &s.name));
-        s.saving = true;
+        if s.saving.is_some() {
+            s.again = Some(to);
+            return;
+        }
+        let new = || storage::free_path(&self.settings.library, &s.name, &taken);
+        let path = to.or_else(|| s.path.clone()).unwrap_or_else(new);
+        if taken.contains(&path) {
+            self.quitting = false;
+            return self.complain(format!("{} is open in another tab. Choose another name.", path.display()));
+        }
+        s.saving = Some(path.clone());
         self.jobs.save(s.id, s.editor.revision(), s.editor.doc().clone(), path);
     }
 
@@ -609,8 +619,10 @@ impl App {
             match message {
                 Message::Saved { session, revision, path, result } => {
                     let closing = self.closing.iter().position(|c| *c == session).map(|i| self.closing.remove(i));
-                    let Some(s) = self.sessions.iter_mut().find(|s| s.id == session) else { continue };
-                    s.saving = false;
+                    let Some(i) = self.sessions.iter().position(|s| s.id == session) else { continue };
+                    let s = &mut self.sessions[i];
+                    s.saving = None;
+                    let again = s.again.take();
                     if let Err(problem) = result {
                         self.quitting = false;
                         self.complain(problem);
@@ -622,9 +634,14 @@ impl App {
                     if let Some(file) = s.recovery_file.take() {
                         let _ = std::fs::remove_file(file);
                     }
-                    let text = format!("Saved {}", s.name);
+                    let (text, modified) = (format!("Saved {}", s.name), s.editor.is_modified());
                     self.tell(text);
                     self.remember_file(path);
+                    if let Some(to) = again.filter(|to| to.is_some() || modified) {
+                        self.closing.extend(closing);
+                        self.save(i, to);
+                        continue;
+                    }
                     if closing.is_some() {
                         self.drop_session(session);
                     }
@@ -650,12 +667,12 @@ impl App {
                             s.recovery_file = Some(path);
                             s.editor.mark_unsaved();
                             self.tell("A drawing that was not saved is back.");
-                        } else if opened.is_drawing {
+                        } else if opened.is_drawing && opened.note.is_none() {
                             s.path = Some(path.clone());
-                            if opened.note.is_some() {
-                                s.editor.mark_unsaved();
-                            }
                             self.remember_file(path);
+                        } else if opened.is_drawing {
+                            // It gets a new file, because the damaged one may still be of use.
+                            s.editor.mark_unsaved();
                         }
                         opened.note.into_iter().for_each(|n| self.complain(n));
                     }
@@ -681,7 +698,7 @@ impl App {
             for s in &mut self.sessions {
                 let (revision, written) = s.recovery;
                 let due = written.elapsed() >= pause && s.editor.revision() != revision;
-                if due && s.editor.is_modified() && !s.editor.is_live() && !s.saving {
+                if due && s.editor.is_modified() && !s.editor.is_live() && s.saving.is_none() {
                     let file = s.recovery_file.get_or_insert_with(|| {
                         r.folder.join(format!("{} {}.{EXTENSION}", storage::clean_name(&s.name), s.id))
                     });
@@ -730,11 +747,15 @@ impl App {
         let start = Instant::now();
         let ctx = ui.ctx().clone();
         self.messages(&ctx);
-        if ctx.input(|i| i.viewport().close_requested()) && !self.quitting {
+        if ctx.input(|i| i.viewport().close_requested()) {
             self.leave();
             if self.sessions.iter().any(|s| s.editor.is_modified()) {
                 ctx.send_viewport_cmd(ViewportCommand::CancelClose);
-                self.dialog = Some(Dialog::Quit);
+                // Asked already, and the files are being written.
+                if !(self.quitting && self.sessions.iter().any(|s| s.saving.is_some())) {
+                    self.quitting = false;
+                    self.dialog = Some(Dialog::Quit);
+                }
             }
         }
         self.keys(&ctx);
@@ -794,7 +815,8 @@ impl eframe::App for App {
 
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
         self.store();
-        if self.quitting || !self.sessions.iter().any(|s| s.editor.is_modified()) {
+        self.jobs.finish();
+        if !self.sessions.iter().any(|s| s.editor.is_modified()) {
             self.forget_recovery();
         }
     }
