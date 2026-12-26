@@ -25,6 +25,8 @@ struct Robot {
     modifiers: Modifiers,
     /// The window is asked to close.
     closing: bool,
+    /// When the program wants its next frame.
+    delay: std::time::Duration,
 }
 
 impl Robot {
@@ -36,7 +38,7 @@ impl Robot {
         let ctx = Context::default();
         ctx.enable_accesskit();
         let app = App::new(&ctx, folder.clone());
-        let mut r = Self { ctx, app, time: 0.0, folder, nodes: vec![], modifiers: Modifiers::NONE, closing: false };
+        let mut r = Self { ctx, app, time: 0.0, folder, nodes: vec![], modifiers: Modifiers::NONE, closing: false, delay: Default::default() };
         r.frames(3);
         r
     }
@@ -50,7 +52,9 @@ impl Robot {
 
     fn frame(&mut self, mut events: Vec<Event>) {
         self.time += 1.0 / 60.0;
-        events.insert(0, Event::ModifiersChanged(self.modifiers));
+        if self.ctx.input(|i| i.modifiers) != self.modifiers {
+            events.insert(0, Event::ModifiersChanged(self.modifiers));
+        }
         let input = RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1366.0, 768.0))),
             time: Some(self.time),
@@ -64,6 +68,7 @@ impl Robot {
         }
         let app = &mut self.app;
         let mut output = self.ctx.run_ui(input, |ui| app.frame_ui(ui));
+        self.delay = output.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
         if let Some(update) = output.platform_output.accesskit_update.take() {
             self.nodes = update
                 .nodes
@@ -211,6 +216,35 @@ fn unsaved_work_is_never_closed_without_a_question() {
     r.key(Key::Enter, Modifiers::NONE);
     r.wait("saving", |a| a.sessions.is_empty());
     assert!(r.folder.join("Library/Untitled.drawcraft").exists());
+}
+
+#[test]
+fn nothing_to_do_needs_no_new_frames() {
+    let mut r = Robot::new("idle");
+    let rest = |r: &mut Robot, what: &str, at: Pos2| {
+        r.frame(vec![Event::PointerMoved(at)]);
+        // Tooltips and animations need a moment, small pictures come from another thread.
+        for _ in 0..200 {
+            r.frame(vec![]);
+            if r.delay.as_millis() >= 300 {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let why: Vec<_> = r.ctx.repaint_causes().iter().map(|c| c.to_string()).collect();
+        panic!("{what} wants a frame in {:?}: {}", r.delay, why.join(", "));
+    };
+    rest(&mut r, "home", pos2(700.0, 700.0));
+    r.app.new_drawing(400, 300, 72.0, Some([1.0; 3]));
+    let (home, middle) = (pos2(23.0, 21.0), pos2(670.0, 380.0));
+    rest(&mut r, "a button with its tooltip", home);
+    rest(&mut r, "the canvas", middle);
+    let ctx = r.ctx.clone();
+    for c in [Command::Settings, Command::HidePanels] {
+        r.app.run(&ctx, c);
+        rest(&mut r, "after a command", middle);
+        r.app.dialog = None;
+    }
 }
 
 #[test]

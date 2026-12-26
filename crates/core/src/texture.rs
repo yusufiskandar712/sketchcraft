@@ -1,6 +1,6 @@
 //! Brush tips and grains. All of them are calculated here, none are pictures from elsewhere.
 
-use crate::geom::{Rng, lerp, smoothstep};
+use crate::geom::{Rng, floor, lerp, smoothstep};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
@@ -63,28 +63,39 @@ impl Mips {
         Mips(all)
     }
 
-    /// `u` and `v` go from 0 to 1. `size` is how many pixels the whole picture has on the canvas.
-    pub fn sample(&self, u: f32, v: f32, size: f32, wrap: bool) -> f32 {
-        let level = self.0.iter().rposition(|(n, _)| *n as f32 >= size).unwrap_or(0);
-        let (n, d) = &self.0[level];
-        let (x, y) = (u * *n as f32 - 0.5, v * *n as f32 - 0.5);
-        let (x0, y0) = (x.floor(), y.floor());
-        let get = |x: f32, y: f32| {
-            let (x, y, n) = (x as i32, y as i32, *n as i32);
+    /// The version to read from when the whole picture has `size` pixels on the canvas.
+    pub fn level(&self, size: f32) -> Level<'_> {
+        let (n, d) = &self.0[self.0.iter().rposition(|(n, _)| *n as f32 >= size).unwrap_or(0)];
+        assert!(n.is_power_of_two() && d.len() == n * n);
+        Level { n: *n as i32, d }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Level<'a> {
+    n: i32,
+    d: &'a [f32],
+}
+
+impl Level<'_> {
+    /// `u` and `v` go from 0 to 1. Outside of that is nothing, or the picture again with `wrap`.
+    #[inline]
+    pub fn sample(&self, u: f32, v: f32, wrap: bool) -> f32 {
+        let n = self.n;
+        let (x, y) = (u * n as f32 - 0.5, v * n as f32 - 0.5);
+        let (x0, y0) = (floor(x), floor(y));
+        let get = |x: i32, y: i32| {
             if wrap {
-                d[(y.rem_euclid(n) * n + x.rem_euclid(n)) as usize]
+                // The same as the remainder, because `n` is a power of two.
+                self.d[((y & (n - 1)) * n + (x & (n - 1))) as usize]
             } else if x < 0 || y < 0 || x >= n || y >= n {
                 0.0
             } else {
-                d[(y * n + x) as usize]
+                self.d[(y * n + x) as usize]
             }
         };
-        let (fx, fy) = (x - x0, y - y0);
-        lerp(
-            lerp(get(x0, y0), get(x0 + 1.0, y0), fx),
-            lerp(get(x0, y0 + 1.0), get(x0 + 1.0, y0 + 1.0), fx),
-            fy,
-        )
+        let (fx, fy) = (x - x0 as f32, y - y0 as f32);
+        lerp(lerp(get(x0, y0), get(x0 + 1, y0), fx), lerp(get(x0, y0 + 1), get(x0 + 1, y0 + 1), fx), fy)
     }
 }
 
@@ -179,52 +190,64 @@ fn make_tip(t: Tip) -> Mips {
 
 const GRAIN_SIDE: usize = 256;
 
-/// How much of the paper takes paint at a pixel, from 0 to 1. `coverage` is what the brush brings.
-pub fn grain(g: Grain, x: f32, y: f32, scale: f32, coverage: f32) -> f32 {
-    static PAPER: OnceLock<Mips> = OnceLock::new();
-    static CANVAS: OnceLock<Mips> = OnceLock::new();
-    static SPECKLE: OnceLock<Mips> = OnceLock::new();
-    let scale = scale.max(0.05);
-    let look = |m: &Mips| {
-        let k = 1.0 / (GRAIN_SIDE as f32 * scale);
-        m.sample(x * k, y * k, GRAIN_SIDE as f32 * scale, true)
-    };
-    // Paint reaches the high parts of the surface first. More of it also fills the low parts.
-    let fill = |height: f32| smoothstep((height + coverage * 1.15 - 0.9) / 0.35);
-    match g {
-        Grain::None => coverage,
-        Grain::Paper => {
-            let m = PAPER.get_or_init(|| {
-                Mips::new(GRAIN_SIDE, layered(GRAIN_SIDE, &[(24, 0.6), (64, 1.0), (128, 0.9)], 5))
-            });
-            coverage * fill(look(m))
-        }
-        Grain::Canvas => {
-            let m = CANVAS.get_or_init(|| {
-                let bumps = layered(GRAIN_SIDE, &[(32, 1.0), (128, 1.0)], 9);
+/// The surface that is painted on.
+#[derive(Clone, Copy)]
+pub struct Surface {
+    grain: Grain,
+    scale: f32,
+    /// From pixels to the picture of the surface.
+    k: f32,
+    level: Option<Level<'static>>,
+}
+
+impl Surface {
+    pub fn new(grain: Grain, scale: f32) -> Self {
+        static PAPER: OnceLock<Mips> = OnceLock::new();
+        static CANVAS: OnceLock<Mips> = OnceLock::new();
+        static SPECKLE: OnceLock<Mips> = OnceLock::new();
+        let n = GRAIN_SIDE;
+        let picture = match grain {
+            Grain::None | Grain::Halftone | Grain::Lines => None,
+            Grain::Paper => {
+                Some(PAPER.get_or_init(|| Mips::new(n, layered(n, &[(24, 0.6), (64, 1.0), (128, 0.9)], 5))))
+            }
+            Grain::Canvas => Some(CANVAS.get_or_init(|| {
+                let bumps = layered(n, &[(32, 1.0), (128, 1.0)], 9);
                 let thread = |v: usize| (v as f32 * std::f32::consts::TAU / 8.0).sin() * 0.5 + 0.5;
                 let weave = |i: usize| {
-                    let (x, y) = (i % GRAIN_SIDE, i / GRAIN_SIDE);
+                    let (x, y) = (i % n, i / n);
                     let over = if (x / 8 + y / 8) % 2 == 0 { thread(x) } else { thread(y) };
                     over * 0.7 + bumps[i] * 0.3
                 };
-                Mips::new(GRAIN_SIDE, (0..GRAIN_SIDE * GRAIN_SIDE).map(weave).collect())
-            });
-            coverage * fill(look(m))
-        }
-        Grain::Speckle => {
-            let m = SPECKLE.get_or_init(|| {
-                Mips::new(GRAIN_SIDE, layered(GRAIN_SIDE, &[(128, 1.0), (256, 1.4)], 31))
-            });
-            coverage * smoothstep((look(m) + coverage * 0.5 - 0.75) / 0.12)
-        }
-        Grain::Halftone | Grain::Lines => {
-            // Screens at 45 degrees. The size of the dots shows the strength.
-            let k = std::f32::consts::FRAC_1_SQRT_2 / (8.0 * scale);
-            let f = |v: f32| (v * std::f32::consts::PI).cos().abs();
-            let (u, v) = ((x + y) * k, (x - y) * k);
-            let height = if g == Grain::Lines { f(u) } else { (f(u) + f(v)) / 2.0 };
-            ((height - (1.0 - coverage)) * 4.0 * scale.max(0.5) + 0.5 * (coverage * 8.0).min(1.0)).clamp(0.0, 1.0)
+                Mips::new(n, (0..n * n).map(weave).collect())
+            })),
+            Grain::Speckle => {
+                Some(SPECKLE.get_or_init(|| Mips::new(n, layered(n, &[(128, 1.0), (256, 1.4)], 31))))
+            }
+        };
+        let scale = scale.max(0.05);
+        let size = n as f32 * scale;
+        Self { grain, scale, k: 1.0 / size, level: picture.map(|m| m.level(size)) }
+    }
+
+    /// How much paint stays at a pixel, from 0 to 1. `coverage` is what the brush brings.
+    #[inline]
+    pub fn takes(&self, x: f32, y: f32, coverage: f32) -> f32 {
+        let height = || self.level.map_or(0.0, |l| l.sample(x * self.k, y * self.k, true));
+        match self.grain {
+            Grain::None => coverage,
+            // Paint reaches the high parts of the surface first. More of it also fills the low parts.
+            Grain::Paper | Grain::Canvas => coverage * smoothstep((height() + coverage * 1.15 - 0.9) / 0.35),
+            Grain::Speckle => coverage * smoothstep((height() + coverage * 0.5 - 0.75) / 0.12),
+            Grain::Halftone | Grain::Lines => {
+                // Screens at 45 degrees. The size of the dots shows the strength.
+                let k = std::f32::consts::FRAC_1_SQRT_2 / (8.0 * self.scale);
+                let f = |v: f32| (v * std::f32::consts::PI).cos().abs();
+                let (u, v) = ((x + y) * k, (x - y) * k);
+                let height = if self.grain == Grain::Lines { f(u) } else { (f(u) + f(v)) / 2.0 };
+                let dots = (height - (1.0 - coverage)) * 4.0 * self.scale.max(0.5);
+                (dots + 0.5 * (coverage * 8.0).min(1.0)).clamp(0.0, 1.0)
+            }
         }
     }
 }
@@ -241,16 +264,16 @@ mod tests {
             let mean = d.iter().sum::<f32>() / d.len() as f32;
             assert!((0.02..0.8).contains(&mean), "{t:?} {mean}");
             assert!(d.iter().any(|v| *v > 0.9), "{t:?} is too weak");
-            assert_eq!(m.sample(-0.1, 0.5, 128.0, false), 0.0);
+            assert_eq!(m.level(128.0).sample(-0.1, 0.5, false), 0.0);
         }
     }
 
     #[test]
     fn grain_follows_the_strength() {
         for g in Grain::ALL {
-            let mean = |c: f32| {
-                (0..4096).map(|i| grain(g, (i % 64) as f32, (i / 64) as f32, 1.0, c)).sum::<f32>() / 4096.0
-            };
+            let s = Surface::new(g, 1.0);
+            let mean =
+                |c: f32| (0..4096).map(|i| s.takes((i % 64) as f32, (i / 64) as f32, c)).sum::<f32>() / 4096.0;
             assert!(mean(0.0) < 0.01, "{g:?} paints without paint: {}", mean(0.0));
             assert!(mean(0.3) < mean(0.6) && mean(0.6) < mean(1.0), "{g:?}");
             assert!(mean(1.0) > 0.7, "{g:?} {}", mean(1.0));

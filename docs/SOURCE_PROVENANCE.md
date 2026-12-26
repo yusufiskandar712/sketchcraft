@@ -19,4 +19,4 @@ Read on 2026-12-26. For the web pages only the summaries in the search results w
 | <https://www.w3.org/TR/compositing-1/> | Open standard | Compositing and separable/non-separable blend modes |
 | <https://en.wikipedia.org/wiki/Blend_modes> | Public article | Blend modes that are not in the W3C text |
 
-Methods that are general knowledge of the field and were written from scratch: signed-area polygon coverage, exact distance transform of Felzenszwalb and Huttenlocher, SplitMix64 random numbers, Catmull-Rom curves, homography from four points, Bézier pressure curves.
+Methods that are general knowledge of the field and were written from scratch: signed-area polygon coverage, exact distance transform of Felzenszwalb and Huttenlocher, SplitMix64 random numbers, quadratic curves through midpoints, homography from four points, Bézier pressure curves.

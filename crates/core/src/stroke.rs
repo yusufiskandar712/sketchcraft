@@ -3,9 +3,9 @@
 use crate::blend::{Blend, put};
 use crate::brush::{Brush, MIN_SIZE};
 use crate::color::{F4, Hsv, Rgb, from_px, to_px};
-use crate::geom::{IRect, Mat3, P2, Rng, lerp, p2, smoothstep};
+use crate::geom::{IRect, Mat3, P2, Rng, floor, lerp, p2, smoothstep};
 use crate::mask::Mask;
-use crate::texture::{Grain, Mips, Tip, grain, tip};
+use crate::texture::{Grain, Mips, Surface, Tip, tip};
 use crate::tiles::{Key, Pixels, Px, TileMap, at, keys_in, tile_rect};
 use std::collections::BTreeSet;
 
@@ -20,7 +20,7 @@ pub struct Sample {
 }
 
 /// One print of the tip.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Dab {
     pub c: P2,
     /// From pixels around the center to the tip, which goes from -1 to 1.
@@ -308,9 +308,8 @@ pub struct Print {
     tip: Tip,
     picture: Option<&'static Mips>,
     hardness: f32,
-    grain: Grain,
-    grain_scale: f32,
-    grain_depth: f32,
+    /// With how much of it shows.
+    surface: Option<(Surface, f32)>,
 }
 
 impl Print {
@@ -319,18 +318,20 @@ impl Print {
             tip: b.tip,
             picture: tip(b.tip),
             hardness: b.hardness,
-            grain: b.grain,
-            grain_scale: b.grain_scale,
-            grain_depth: b.grain_depth,
+            surface: (b.grain != Grain::None).then(|| (Surface::new(b.grain, b.grain_scale), b.grain_depth)),
         }
     }
 
     /// Calls `f` with how much of each pixel in `r` a print covers.
     fn each(&self, d: &Dab, r: IRect, mut f: impl FnMut(i32, i32, f32)) {
-        let r = d.rect().intersect(r);
+        // A round tip does not reach the corners.
+        let reach = p2(d.radius + 1.0, d.radius + 1.0);
+        let own = if self.tip == Tip::Round { IRect::around([d.c - reach, d.c + reach]) } else { d.rect() };
+        let r = own.intersect(r);
         // The width of a pixel, measured on the tip in both directions.
         let px = 1.0 / d.radius;
         let thin = (d.inv[2].hypot(d.inv[3])).max(px);
+        let picture = self.picture.map(|m| m.level(d.radius * 2.0));
         for y in r.y0..r.y1 {
             for x in r.x0..r.x1 {
                 let (dx, dy) = (x as f32 + 0.5 - d.c.x, y as f32 + 0.5 - d.c.y);
@@ -344,7 +345,12 @@ impl Print {
                         }
                         let l = rr.sqrt();
                         // How long the edge is here, depends on which side of a thin tip it is.
-                        let edge = if l < 1e-4 { px } else { (u * px).hypot(v * thin) / l };
+                        let edge = if l < 1e-4 || thin == px {
+                            px
+                        } else {
+                            let (a, b) = (u * px, v * thin);
+                            (a * a + b * b).sqrt() / l
+                        };
                         let soft = 1.0 - self.hardness;
                         if soft <= edge {
                             ((1.0 - l) / edge + 0.5).clamp(0.0, 1.0)
@@ -360,15 +366,15 @@ impl Print {
                         if u.abs() >= 1.0 || v.abs() >= 1.0 {
                             continue;
                         }
-                        let m = self.picture.expect("every other tip has a picture");
-                        m.sample((u + 1.0) / 2.0, (v + 1.0) / 2.0, d.radius * 2.0, false)
+                        let m = picture.expect("every other tip has a picture");
+                        m.sample((u + 1.0) / 2.0, (v + 1.0) / 2.0, false)
                     }
                 };
                 if c <= 0.0 {
                     continue;
                 }
-                if self.grain != Grain::None {
-                    c = lerp(c, grain(self.grain, x as f32, y as f32, self.grain_scale, c), self.grain_depth);
+                if let Some((surface, depth)) = &self.surface {
+                    c = lerp(c, surface.takes(x as f32, y as f32, c), *depth);
                 }
                 f(x, y, c);
             }
@@ -376,13 +382,13 @@ impl Print {
     }
 }
 
-fn touched(dabs: &[Dab], inside: IRect) -> BTreeSet<Key> {
+/// The tiles that these prints reach.
+pub fn touched(dabs: &[Dab], inside: IRect) -> BTreeSet<Key> {
     dabs.iter().flat_map(|d| keys_in(d.rect().intersect(inside))).collect()
 }
 
-/// Adds prints to the paint of a stroke that is on its way. Returns the tiles that changed.
-pub fn stamp(buffer: &mut Pixels, print: &Print, dabs: &[Dab], inside: IRect) -> BTreeSet<Key> {
-    let keys = touched(dabs, inside);
+/// Adds prints to the paint of a stroke that is on its way, but only in the tiles `keys`.
+pub fn stamp(buffer: &mut Pixels, print: &Print, dabs: &[Dab], keys: &BTreeSet<Key>, inside: IRect) {
     buffer.update(keys.iter().copied(), |k, tile| {
         let r = tile_rect(k).intersect(inside);
         for d in dabs {
@@ -395,7 +401,6 @@ pub fn stamp(buffer: &mut Pixels, print: &Print, dabs: &[Dab], inside: IRect) ->
             });
         }
     });
-    keys
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -494,7 +499,7 @@ impl Carry {
         how: &Apply,
         inside: IRect,
     ) -> IRect {
-        let (cx, cy) = (d.c.x.floor() as i32, d.c.y.floor() as i32);
+        let (cx, cy) = (floor(d.c.x), floor(d.c.y));
         let half = self.side / 2;
         let own = IRect::new(cx - half, cy - half, cx - half + self.side, cy - half + self.side);
         let area = own.intersect(inside);
@@ -513,7 +518,7 @@ impl Carry {
         let mut changed = IRect::EMPTY;
         for k in keys_in(area.intersect(d.rect())) {
             // Tiles without paint stay away unless something is carried into them.
-            let mut tile = layer.get(k).cloned();
+            let mut tile = layer.take(k);
             let mut wrote = false;
             print.each(d, tile_rect(k).intersect(area), |x, y, c| {
                 let i = at(x, y);
@@ -549,8 +554,10 @@ impl Carry {
                 std::sync::Arc::make_mut(t)[i] = px;
                 wrote = true;
             });
+            if let Some(tile) = tile {
+                layer.insert(k, tile);
+            }
             if wrote {
-                layer.insert(k, tile.expect("something was written"));
                 changed = changed.union(tile_rect(k));
             }
         }
@@ -586,7 +593,8 @@ pub fn preview(brush: &Brush, color: Rgb, w: u32, h: u32) -> Vec<u8> {
     if stroke.finish() {
         paint = Pixels::default();
     }
-    stamp(&mut paint, &print, &stroke.take(), area);
+    let dabs = stroke.take();
+    stamp(&mut paint, &print, &dabs, &touched(&dabs, area), area);
     let mut out = Vec::with_capacity((w * h * 4) as usize);
     for y in 0..h as i32 {
         for x in 0..w as i32 {

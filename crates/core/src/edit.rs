@@ -10,7 +10,7 @@ use crate::geom::{IRect, Mat3, P2, p2};
 use crate::liquify::{Liquify, Mode};
 use crate::mask::{Combine, Mask};
 use crate::precision::Symmetry;
-use crate::stroke::{Apply, Carry, Kind, Print, Sample, Smear, Stroke, apply, apply_mask, stamp};
+use crate::stroke::{Apply, Carry, Dab, Kind, Print, Sample, Smear, Stroke, apply, apply_mask, stamp, touched};
 use crate::tiles::{Key, Pixels, TILE, TileMap, at, keys_in, tile_rect};
 use crate::warp::{Quality, Texel, transform};
 use rayon::prelude::*;
@@ -60,7 +60,8 @@ struct LiveStroke {
     stroke: Stroke,
     print: Print,
     buffer: Pixels,
-    touched: BTreeSet<Key>,
+    /// All prints in the buffer.
+    dabs: Vec<Dab>,
     /// Only for smudging and mixing.
     smear: Option<Smear>,
     carries: Vec<Carry>,
@@ -358,7 +359,7 @@ impl Editor {
             tool,
             print: Print::new(&brush),
             buffer: Pixels::default(),
-            touched: BTreeSet::new(),
+            dabs: Vec::new(),
             carries: smear.iter().flat_map(|_| copies.iter().map(|_| Carry::new(&brush))).collect(),
             copies: copies.len(),
             smear,
@@ -409,12 +410,20 @@ impl Editor {
             self.state.doc = l.before.doc.clone();
             let brush = l.stroke.brush().clone();
             l.carries.iter_mut().for_each(|c| *c = Carry::new(&brush));
-        } else {
-            l.buffer = Pixels::default();
-            let old = std::mem::take(&mut l.touched);
-            self.put_down(l, &old);
+            return self.paint(l);
         }
-        self.paint(l);
+        // Often only the end is different. The tiles before it stay as they are.
+        let new = l.stroke.take();
+        let same = l.dabs.iter().zip(&new).take_while(|(a, b)| a == b).count();
+        let inside = self.state.doc.rect();
+        let mut keys = touched(&l.dabs[same..], inside);
+        keys.extend(touched(&new[same..], inside));
+        for k in &keys {
+            l.buffer.take(*k);
+        }
+        stamp(&mut l.buffer, &l.print, &new, &keys, inside);
+        self.put_down(l, &keys);
+        l.dabs = new;
     }
 
     fn paint(&mut self, l: &mut LiveStroke) {
@@ -424,9 +433,10 @@ impl Editor {
         }
         let inside = self.state.doc.rect();
         let Some(smear) = &l.smear else {
-            let keys = stamp(&mut l.buffer, &l.print, &dabs, inside);
+            let keys = touched(&dabs, inside);
+            stamp(&mut l.buffer, &l.print, &dabs, &keys, inside);
             self.put_down(l, &keys);
-            l.touched.extend(keys);
+            l.dabs.extend(dabs);
             return;
         };
         let selection = self.state.selection.clone();

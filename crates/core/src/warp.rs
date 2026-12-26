@@ -1,7 +1,7 @@
 //! Moves pixels to other places: transformations, resizing and distortion.
 
 use crate::color::{F4, from_px, to_px};
-use crate::geom::{IRect, Mat3, P2, lerp, p2};
+use crate::geom::{IRect, Mat3, P2, floor, lerp, p2};
 use crate::tiles::{Px, TILE, TileMap, at, keys_in, tile_rect};
 
 /// A value that can be mixed with its neighbours.
@@ -49,9 +49,8 @@ impl<'a, P: Texel> Reader<'a, P> {
     /// `p` counts from the corner of the first pixel, not from its center.
     fn smooth(&mut self, p: P2) -> F4 {
         let (x, y) = (p.x - 0.5, p.y - 0.5);
-        let (x0, y0) = (x.floor(), y.floor());
-        let (fx, fy) = (x - x0, y - y0);
-        let (x0, y0) = (x0 as i32, y0 as i32);
+        let (x0, y0) = (floor(x), floor(y));
+        let (fx, fy) = (x - x0 as f32, y - y0 as f32);
         // Pixels that stay on the grid keep their exact value.
         if fx < 1e-3 && fy < 1e-3 {
             return self.px(x0, y0).load();
@@ -94,11 +93,12 @@ pub fn transform<P: Texel>(src: &TileMap<P>, m: &Mat3, inside: IRect, quality: Q
                 for i in 0..n * n {
                     let sub = |v: i32| (v as f32 + 0.5) / n as f32;
                     let p = back.apply(p2(x as f32 + sub(i % n), y as f32 + sub(i / n)));
-                    let near = p.is_finite() && keep.contains(p.x.floor() as i32, p.y.floor() as i32);
+                    let (px, py) = (floor(p.x), floor(p.y));
+                    let near = p.is_finite() && keep.contains(px, py);
                     let v = if !near {
                         src.blank.load()
                     } else if quality == Quality::Fast {
-                        read.px(p.x.floor() as i32, p.y.floor() as i32).load()
+                        read.px(px, py).load()
                     } else {
                         read.smooth(p)
                     };

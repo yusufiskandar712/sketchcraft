@@ -4,7 +4,7 @@ Code: `brush.rs` (settings), `stroke.rs` (path, prints, putting paint down), `te
 
 ## From samples to a path
 
-A sample has a place, a pressure and a time. Smoothing pulls the painted point behind the pen; the path catches up when the pen goes up, so the stroke ends where the pen ended. Between smoothed points runs a Catmull-Rom curve.
+A sample has a place, a pressure and a time. Smoothing pulls the painted point behind the pen; the path catches up when the pen goes up, so the stroke ends where the pen ended. The path is made of quadratic curves that go from the middle between two points to the middle between the next two, with the point itself as the control point. That gives no corners.
 
 ## Prints
 

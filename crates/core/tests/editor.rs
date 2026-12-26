@@ -11,7 +11,8 @@ use drawcraft_core::liquify::Mode;
 use drawcraft_core::mask::{Combine, Mask};
 use drawcraft_core::precision::SymmetryKind;
 use drawcraft_core::raster::fill;
-use drawcraft_core::stroke::Sample;
+use drawcraft_core::stroke::{Print, Sample, Stroke, stamp, touched};
+use drawcraft_core::tiles::Pixels;
 use drawcraft_core::warp::Quality;
 
 const RED: [f32; 3] = [1.0, 0.0, 0.0];
@@ -127,6 +128,35 @@ fn strokes_are_the_same_every_time_and_however_they_arrive() {
         look(&e)
     };
     assert!(run(1) == run(7) && run(1) == run(100));
+}
+
+#[test]
+fn a_thin_end_is_the_same_as_painting_everything_again() {
+    let b = Brush { taper_in: 1.0, taper_out: 3.0, flow: 0.4, smoothing: 0.3, ..hard(14.0) };
+    let points: Vec<_> = (0..60)
+        .map(|i| {
+            let t = i as f32 / 59.0;
+            // A loop, so that the end crosses the beginning.
+            Sample { p: p2(150.0 + 120.0 * (t * 9.0).cos(), 100.0 + 70.0 * (t * 7.0).sin()), pressure: 0.7, t: i as f64 * 0.008 }
+        })
+        .collect();
+    let mut e = editor();
+    e.begin_stroke(Tool::Paint, &b, RED, points[0]).unwrap();
+    points[1..].chunks(3).for_each(|c| e.extend_stroke(c));
+    let before = look(&e);
+    e.end_stroke();
+    assert!(before != look(&e), "the end got thin");
+
+    let mut fresh = Stroke::new(b.clone(), RED, 1, vec![]);
+    points.iter().for_each(|s| fresh.add(*s));
+    fresh.finish();
+    let (dabs, area) = (fresh.take(), e.doc().rect());
+    let mut pixels = Pixels::default();
+    stamp(&mut pixels, &Print::new(&b), &dabs, &touched(&dabs, area), area);
+    let painted = e.doc().find(e.state().active).unwrap().pixels().unwrap();
+    for (x, y) in (0..200).flat_map(|y| (0..300).map(move |x| (x, y))) {
+        assert_eq!(painted.px(x, y), pixels.px(x, y), "{x} {y}");
+    }
 }
 
 #[test]

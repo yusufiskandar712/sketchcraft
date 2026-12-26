@@ -1,6 +1,6 @@
 //! An open drawing: the editor, where one looks at it, and the pictures of it on the graphics card.
 
-use drawcraft_core::compose::{MAX_LEVEL, VIEW, VIEW_FULL, thumbnail, view_tile};
+use drawcraft_core::compose::{MAX_LEVEL, VIEW, VIEW_FULL, on_view, thumbnail, view, view_rect};
 use drawcraft_core::doc::{Content, Document, Layer, LayerId, Props};
 use drawcraft_core::edit::Editor;
 use drawcraft_core::geom::{IRect, P2, p2};
@@ -89,7 +89,8 @@ struct Spot {
 
 struct ViewTile {
     texture: TextureHandle,
-    stale: bool,
+    /// The part that has to be painted again, in pixels of the view.
+    stale: IRect,
     used: u64,
 }
 
@@ -157,9 +158,11 @@ impl Session {
             IRect::new(s.x * VIEW * n, s.y * VIEW * n, (s.x + 1) * VIEW * n, (s.y + 1) * VIEW * n)
         };
         if !dirty.is_empty() {
-            // One pixel more, because tiles also hold the edge of their neighbours.
-            let touched = |s: Spot| !area(s).grow(1 << s.level).intersect(dirty).is_empty();
-            self.tiles.iter_mut().for_each(|(s, t)| t.stale |= touched(*s));
+            for (s, t) in &mut self.tiles {
+                // One pixel more, because the edge of a smaller canvas is mixed with what is next to it.
+                let part = on_view(dirty.grow(1 << s.level), s.level);
+                t.stale = t.stale.union(part.intersect(view_rect(s.x, s.y)));
+            }
         }
         let doc = self.editor.doc();
         let corners = [f.rect.left_top(), f.rect.right_top(), f.rect.right_bottom(), f.rect.left_bottom()];
@@ -179,7 +182,8 @@ impl Session {
             let r = area(*s);
             p2((r.x0 + r.x1) as f32 / 2.0, (r.y0 + r.y1) as f32 / 2.0).dist(f.view.center)
         };
-        let mut todo: Vec<_> = spots.iter().copied().filter(|s| self.tiles.get(s).is_none_or(|t| t.stale)).collect();
+        let fresh = |s: &Spot| self.tiles.get(s).is_some_and(|t| t.stale.is_empty());
+        let mut todo: Vec<_> = spots.iter().copied().filter(|s| !fresh(s)).collect();
         // Changed tiles first, so that a stroke never waits.
         todo.sort_by(|a, b| {
             let key = |s: &Spot| (!self.tiles.contains_key(s), middle(s));
@@ -193,21 +197,24 @@ impl Session {
             let ready: Vec<_> = now
                 .par_iter()
                 .map(|s| {
-                    let bytes = view_tile(doc, s.level, s.x, s.y);
-                    ColorImage::from_rgba_premultiplied([VIEW_FULL, VIEW_FULL], &bytes)
+                    let part = self.tiles.get(s).map_or(view_rect(s.x, s.y), |t| t.stale);
+                    let bytes = view(doc, s.level, part);
+                    (part, ColorImage::from_rgba_premultiplied([part.w() as usize, part.h() as usize], &bytes))
                 })
                 .collect();
-            for (s, image) in now.iter().zip(ready) {
+            for (s, (part, image)) in now.iter().zip(ready) {
                 let filter = if s.sharp { TextureFilter::Nearest } else { TextureFilter::Linear };
                 let options = TextureOptions { magnification: filter, ..TextureOptions::LINEAR };
                 match self.tiles.get_mut(s) {
                     Some(t) => {
-                        t.texture.set(image, options);
-                        t.stale = false;
+                        let whole = view_rect(s.x, s.y);
+                        let at = [(part.x0 - whole.x0) as usize, (part.y0 - whole.y0) as usize];
+                        t.texture.set_partial(at, image, options);
+                        t.stale = IRect::EMPTY;
                     }
                     None => {
                         let texture = painter.ctx().load_texture("view", image, options);
-                        self.tiles.insert(*s, ViewTile { texture, stale: false, used: 0 });
+                        self.tiles.insert(*s, ViewTile { texture, stale: IRect::EMPTY, used: 0 });
                     }
                 }
             }

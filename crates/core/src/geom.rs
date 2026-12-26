@@ -58,6 +58,13 @@ pub fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t
 }
 
+/// `f32::floor` is a slow call into a library on processors without SSE 4.1.
+#[inline]
+pub fn floor(v: f32) -> i32 {
+    let i = v as i32;
+    i.wrapping_sub((v < i as f32) as i32)
+}
+
 pub fn smoothstep(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)

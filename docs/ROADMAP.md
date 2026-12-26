@@ -3,7 +3,7 @@
 | Phase | Content | State |
 | --- | --- | --- |
 | 0 | Clean-room rules, feature list, architecture | Done |
-| 1 | Program, home screen, workspace, canvas, input, files | Done |
+| 1 | Program, home screen, workspace, canvas, input, files | Done, except tilt of the pen: the window library does not report it |
 | 2 | Brush engine, presets, library, colors, eraser, smudge, undo | Done |
 | 3 | Layers, blend modes, masks, selections, transformation, fills | Done |
 | 6 (part) | Symmetry, square and isometric grid | Done |

@@ -18,15 +18,15 @@ What DrawCraft can do compared with what the public pages say about painting pro
 | --- | --- | --- | --- | --- | --- |
 | P1 | Home screen | S, U | Done | `from_the_first_screen_to_a_saved_drawing` | – |
 | P2 | Rename, duplicate, delete, restore | S | Done | `files_are_never_replaced`, `names` | The menu itself was only looked at |
-| P3 | Own file format | – | Done | all of `format.rs`, `random_actions_never_panic` | [DOCUMENT_FORMAT_SPEC.md](DOCUMENT_FORMAT_SPEC.md) |
+| P3 | Own file format | – | Done | all of `format.rs`, `random_actions_never_panic`, `quitting_saves_every_drawing_to_its_own_file`, `saving_twice_at_once_makes_one_file_with_the_last_state`, `a_damaged_file_is_not_replaced` | [DOCUMENT_FORMAT_SPEC.md](DOCUMENT_FORMAT_SPEC.md) |
 | P4 | Recovery after a crash | – | Done | `a_crash_loses_nothing`, `drawings_survive_a_crash` | Work since the last copy is lost (2 minutes, can be changed) |
 | P5 | Several drawings in tabs | – | Done | `unsaved_work_is_never_closed_without_a_question` | One window |
 | P6 | Undo and redo | S | Done | every test in `editor.rs`, `history_stays_in_its_memory` | The history is not saved |
-| P7 | Settings, shortcuts | S, U | Done | `shortcuts_can_be_changed`, `settings_and_brushes_come_back` | English only |
+| P7 | Settings, shortcuts | S, U | Done | `shortcuts_can_be_changed`, `settings_and_brushes_come_back`, `nothing_to_do_needs_no_new_frames` | English only |
 | V1 | Zoom, move, turn, mirror the view | S, U | Done | `views_zoom_and_mirror`, `view_goes_there_and_back` | – |
-| V2 | Sharp pixels | – | Done | `view_is_the_same_at_every_level` | – |
+| V2 | Sharp pixels | – | Done | `view_is_the_same_at_every_level`, `a_part_of_the_view_fits_into_the_whole` | – |
 | V3 | Gestures, touch button | U | Done | `fingers_move_the_view_and_undo`, `the_touch_button_turns_the_brush_into_an_eraser` | Simulated input only, no real touch screen |
-| B1 | Brush | B, S | Done | `strokes_are_the_same_every_time_and_however_they_arrive`, `a_stroke_has_no_gaps_and_the_right_width`, picture test | No own pictures as tips |
+| B1 | Brush | B, S | Done | `strokes_are_the_same_every_time_and_however_they_arrive`, `a_stroke_has_no_gaps_and_the_right_width`, `a_thin_end_is_the_same_as_painting_everything_again`, picture test | No own pictures as tips |
 | B2 | Pressure and speed | B | Part | `a_pen_paints_with_pressure_and_the_palm_does_not`, `pressure_changes_the_width` | No tilt, no turning of the pen. Not tried with a real pen |
 | B3 | Library with 27 brushes | B, S | Done | `every_brush_paints_and_no_two_look_the_same`, `brushes_can_be_chosen_changed_and_kept` | No import of brush files of other programs |
 | B4 | Brush editor | B, S | Done | `brushes_can_be_chosen_changed_and_kept` | – |

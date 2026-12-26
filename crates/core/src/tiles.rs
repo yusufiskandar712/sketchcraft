@@ -69,6 +69,10 @@ impl<P: Copy + PartialEq + Send + Sync> TileMap<P> {
         assert_eq!(tile.len(), AREA);
         self.tiles.insert(key, tile);
     }
+    /// Takes a tile out, so that it can be changed without a copy.
+    pub fn take(&mut self, key: Key) -> Option<Arc<[P]>> {
+        self.tiles.remove(&key)
+    }
     pub fn tile_mut(&mut self, key: Key) -> &mut [P] {
         let blank = self.blank;
         Arc::make_mut(self.tiles.entry(key).or_insert_with(|| Arc::from(vec![blank; AREA])))

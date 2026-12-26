@@ -3,7 +3,7 @@
 
 use drawcraft_core::blend::Blend;
 use drawcraft_core::brush::Brush;
-use drawcraft_core::compose::picture;
+use drawcraft_core::compose::{on_view, picture, view};
 use drawcraft_core::doc::Document;
 use drawcraft_core::edit::{Editor, Tool};
 use drawcraft_core::fill::{Paint, Search};
@@ -37,22 +37,33 @@ fn at(i: usize, n: usize) -> Sample {
     Sample { p: p2(SIDE as f32 * (0.1 + 0.8 * t), y), pressure: 0.4 + 0.5 * (t * 5.0).sin().abs(), t: i as f64 / 240.0 }
 }
 
+/// Refreshes what changed on a screen that shows the whole drawing, as the program does.
+fn show(e: &mut Editor) {
+    const LEVEL: u32 = 2;
+    let changed = e.take_dirty();
+    black_box(view(e.doc(), LEVEL, on_view(changed, LEVEL)));
+}
+
 /// The time for one frame of a stroke: four samples of a pen, painted and put together with all layers.
+/// Then the time after the pen is up, when brushes with a thin end paint the stroke again.
 fn stroke(e: &mut Editor, name: &str, brush: &Brush) {
     const N: usize = 240;
     e.begin_stroke(Tool::Paint, brush, [0.1, 0.4, 0.8], at(0, N)).unwrap();
+    show(e);
     let mut times = vec![];
     for i in (1..N).step_by(4) {
         let samples: Vec<Sample> = (i..i + 4).map(|k| at(k, N)).collect();
         let start = Instant::now();
         e.extend_stroke(&samples);
-        let changed = e.take_dirty();
-        black_box(picture(e.doc(), changed));
+        show(e);
         times.push(start.elapsed().as_secs_f64() * 1000.0);
     }
+    let start = Instant::now();
     e.end_stroke();
+    show(e);
+    let end = start.elapsed().as_secs_f64() * 1000.0;
     let worst = times.iter().copied().fold(0.0, f64::max);
-    println!("| {name}, {} px | {:.1} ms, worst {worst:.1} ms |", brush.size, middle(times));
+    println!("| {name}, {} px | {:.1} ms, worst {worst:.1} ms, end {end:.1} ms |", brush.size, middle(times));
 }
 
 fn main() {

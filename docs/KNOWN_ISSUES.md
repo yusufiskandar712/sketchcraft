@@ -20,4 +20,8 @@
 
 ## Slow cases
 
-See [PERFORMANCE_BENCHMARKS.md](PERFORMANCE_BENCHMARKS.md). Very large soft brushes over many layers take longer than one frame of the screen on a laptop with two cores.
+Numbers are in [PERFORMANCE_BENCHMARKS.md](PERFORMANCE_BENCHMARKS.md). On a laptop with two cores and a drawing of 16 megapixels with ten layers:
+
+- Brushes of 200 pixels and more, and mixer brushes of 100 pixels, are slower than the screen.
+- Transforming a full layer shows about three pictures per second. The result is not affected.
+- While the mouse moves, one processor thread is busy.

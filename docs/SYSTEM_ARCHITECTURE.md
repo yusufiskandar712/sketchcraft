@@ -21,7 +21,7 @@ Undo, saving in the background, the state before a live stroke and recovery copi
 2. `stroke.rs` smooths them, makes a curve and places prints of the brush tip at even distances. Random values depend only on the stroke and the number of the print, so a stroke is always the same.
 3. Prints go into a buffer for this stroke. The buffer is put on the layer with the opacity of the brush. This is why one stroke does not get darker where it crosses itself.
 4. `compose.rs` mixes the layers of the changed area.
-5. `session.rs` keeps view tiles of 256 × 256 pixels on the graphics card, at half sizes when zoomed out. Only visible, changed tiles are made again, on all processor cores.
+5. `session.rs` keeps view tiles of 256 × 256 pixels on the graphics card, at half sizes when zoomed out. Only the changed part of visible tiles is made again, on all processor cores.
 
 ## Decisions
 
