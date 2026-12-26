@@ -4,7 +4,7 @@ What was built, what was tested and what the tests found. Newest first. Only res
 
 ## 2026-12-26: tidying up
 
-No change in what the program does. All code has one format now, the linter clippy has no notes left (there were 28), both crates take shared libraries in the same version, and `check.sh` runs the linter. All 120 tests passed again.
+No change in what the program does. All code has one format now, the linter clippy has no notes left (there were 31), both crates take shared libraries in the same version, and `check.sh` runs the linter. All 120 tests passed again.
 
 ## 2026-12-26: version 0.1.0
 

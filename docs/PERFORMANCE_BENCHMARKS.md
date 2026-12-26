@@ -49,7 +49,7 @@ The first numbers for frames of a stroke are not in this table, because the benc
 
 Time to build one frame of the user interface while nothing changes, in the test build, over the 22 scenes of the capture tour: 0.1 to 1.9 ms.
 
-The release build shows its window after 0.6 seconds. In a second without mouse or keyboard the program uses no processor time and draws no frame (measured once, in the test build). While the mouse moves over the window it draws up to 60 frames per second, and the process then keeps about one of the four threads busy. That is far more than the frames of our own code need. The likely reason is the graphics driver waiting for the screen; this was not examined.
+The release build shows its window after 0.6 seconds. In a second without mouse or keyboard the program uses no processor time and draws no frame (measured in the test build and in the release build). While the mouse moves over the window it draws up to 60 frames per second, and the process then keeps about one of the four threads busy. That is far more than the frames of our own code need. The likely reason is the graphics driver waiting for the screen; this was not examined.
 
 ## Not measured
 
