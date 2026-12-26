@@ -136,7 +136,7 @@ impl App {
         let p = theme::of(ui);
         ui.horizontal(|ui| {
             let (rect, _) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::hover());
-            icons::logo(ui.painter(), rect, p.accent, p.on_accent);
+            icons::logo(ui, rect);
             ui.label(RichText::new("DrawCraft").font(theme::bold(17.0)));
         });
         ui.add_space(12.0);

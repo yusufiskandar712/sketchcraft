@@ -2,7 +2,10 @@
 //! `M x y` move, `L x y` line, `C x y x y x y` curve, `Z` close, `O x y r` ring, `D x y r` dot.
 
 use eframe::egui::epaint::{CubicBezierShape, PathStroke};
-use eframe::egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, pos2};
+use eframe::egui::{
+    Color32, ColorImage, IconData, Id, Painter, Pos2, Rect, Shape, Stroke, TextureFilter, TextureHandle,
+    TextureOptions, Ui, pos2,
+};
 
 macro_rules! icons {
     ($($name:ident $data:literal)*) => {
@@ -116,42 +119,23 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
     p.extend(circles);
 }
 
-/// The sign of the program: a brush stroke in the form of a D.
-pub fn logo(p: &Painter, rect: Rect, back: Color32, front: Color32) {
-    p.rect_filled(rect, rect.width() * 0.24, back);
-    for q in d_shape() {
-        let points =
-            q.iter().map(|(x, y)| pos2(rect.left() + x * rect.width(), rect.top() + y * rect.height())).collect();
-        p.add(Shape::convex_polygon(points, front, Stroke::NONE));
-    }
+/// The icon of the program, also for the window.
+pub fn program() -> IconData {
+    eframe::icon_data::from_png_bytes(include_bytes!("../icon/256.png")).expect("a picture of our own")
 }
 
-/// Four-sided pieces that together make the D, thick and thin like a brush. From 0 to 1.
-pub fn d_shape() -> Vec<[(f32, f32); 4]> {
-    let mut middle: Vec<(f32, f32, f32)> = Vec::new();
-    for i in 0..=8 {
-        let t = i as f32 / 8.0;
-        middle.push((0.36 - 0.02 * t, 0.24 + 0.53 * t, 0.035 + 0.03 * t));
-    }
-    let start = middle.len();
-    for i in 0..=22 {
-        let t = i as f32 / 22.0;
-        let a = std::f32::consts::PI * (0.62 - 1.24 * t);
-        middle.push((0.40 + 0.33 * a.cos().max(-0.4), 0.505 + 0.275 * a.sin(), 0.068 - 0.045 * t));
-    }
-    let pieces = |line: &[(f32, f32, f32)]| {
-        let side = |i: usize| {
-            let (a, b) = (line[i.saturating_sub(1)], line[(i + 1).min(line.len() - 1)]);
-            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-            let n = dx.hypot(dy).max(1e-6);
-            let (x, y, r) = line[i];
-            [(x - dy / n * r, y + dx / n * r), (x + dy / n * r, y - dx / n * r)]
-        };
-        (1..line.len()).map(|i| (side(i - 1), side(i))).map(|(a, b)| [a[0], a[1], b[1], b[0]]).collect::<Vec<_>>()
-    };
-    let mut out = pieces(&middle[..start]);
-    out.extend(pieces(&middle[start..]));
-    out
+pub fn logo(ui: &Ui, rect: Rect) {
+    let id = Id::unique("logo");
+    let texture = ui.data(|d| d.get_temp::<TextureHandle>(id)).unwrap_or_else(|| {
+        let i = program();
+        let image = ColorImage::from_rgba_unmultiplied([i.width as usize, i.height as usize], &i.rgba);
+        // The logo is much smaller than the picture. Without mipmaps its fine lines flicker.
+        let options = TextureOptions::LINEAR.with_mipmap_mode(Some(TextureFilter::Linear));
+        let texture = ui.ctx().load_texture("logo", image, options);
+        ui.data_mut(|d| d.insert_temp(id, texture.clone()));
+        texture
+    });
+    ui.painter().image(texture.id(), rect, Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)), Color32::WHITE);
 }
 
 #[cfg(test)]

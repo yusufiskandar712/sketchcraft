@@ -11,3 +11,4 @@ First version.
 - Home screen, tabs, settings, shortcuts that can be changed, light and dark look.
 - `.drawcraft` files with checksums, recovery copies.
 - Import and export of common picture formats.
+- A penguin as the program icon, also on the program file.

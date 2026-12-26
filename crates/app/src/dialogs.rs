@@ -546,10 +546,9 @@ fn save_answers(ui: &mut Ui) -> Option<Option<bool>> {
 }
 
 fn about(ui: &mut Ui) {
-    let p = theme::of(ui);
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(vec2(44.0, 44.0), Sense::hover());
-        icons::logo(ui.painter(), rect, p.accent, p.on_accent);
+        icons::logo(ui, rect);
         ui.vertical(|ui| {
             ui.label(RichText::new("DrawCraft").font(theme::bold(17.0)));
             hint(ui, concat!("Version ", env!("CARGO_PKG_VERSION")));
@@ -584,36 +583,4 @@ fn pressure_curve(ui: &mut Ui, curve: &mut PressureCurve) {
     }
     let line: Vec<Pos2> = (0..=40).map(|i| i as f32 / 40.0).map(|x| at(x, curve.apply(x))).collect();
     ui.painter().add(Shape::line(line, Stroke::new(2.0, p.text)));
-}
-
-/// Used by the title bar of the window as well.
-pub fn window_icon() -> egui::IconData {
-    let side = 64usize;
-    let quads = icons::d_shape();
-    let inside = |q: &[(f32, f32); 4], x: f32, y: f32| {
-        let turn = |i: usize| {
-            let (a, b) = (q[i], q[(i + 1) % 4]);
-            (b.0 - a.0) * (y - a.1) - (b.1 - a.1) * (x - a.0)
-        };
-        (0..4).all(|i| turn(i) >= 0.0) || (0..4).all(|i| turn(i) <= 0.0)
-    };
-    let mut rgba = Vec::with_capacity(side * side * 4);
-    for i in 0..side * side {
-        // Sixteen places in each pixel make smooth edges.
-        let (mut back, mut front) = (0.0f32, 0.0f32);
-        for k in 0..16 {
-            let x = ((i % side) as f32 + (k % 4) as f32 / 4.0 + 0.125) / side as f32;
-            let y = ((i / side) as f32 + (k / 4) as f32 / 4.0 + 0.125) / side as f32;
-            let r = 0.24f32;
-            let (dx, dy) = ((r - x).max(x - 1.0 + r).max(0.0), (r - y).max(y - 1.0 + r).max(0.0));
-            if dx.hypot(dy) <= r {
-                back += 1.0;
-                front += quads.iter().any(|q| inside(q, x, y)) as u8 as f32;
-            }
-        }
-        let t = if back > 0.0 { front / back } else { 0.0 };
-        let mix = |a: f32, b: f32| (a + (b - a) * t) as u8;
-        rgba.extend([mix(11.0, 233.0), mix(127.0, 250.0), mix(104.0, 245.0), (back / 16.0 * 255.0) as u8]);
-    }
-    egui::IconData { rgba, width: side as u32, height: side as u32 }
 }

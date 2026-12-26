@@ -8,6 +8,8 @@ mod capture;
 mod color;
 mod commands;
 mod dialogs;
+#[cfg(windows)]
+mod file_icon;
 mod home;
 mod icons;
 mod layers;
@@ -36,7 +38,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_title("DrawCraft")
-            .with_icon(dialogs::window_icon())
+            .with_icon(icons::program())
             .with_inner_size(vec2(1280.0, 800.0))
             .with_min_inner_size(vec2(760.0, 480.0))
             .with_maximized(true),

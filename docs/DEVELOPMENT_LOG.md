@@ -2,6 +2,10 @@
 
 What was built, what was tested and what the tests found. Newest first. Only results that were really seen are written here.
 
+## 2026-12-26: new program icon
+
+A penguin replaces the drawn D: in the window, the task bar, the home screen and the About page. The program file has an icon in Windows Explorer now, it had none before. A new test asks Windows for each size of it. All 121 tests passed.
+
 ## 2026-12-26: tidying up
 
 No change in what the program does. All code has one format now, the linter clippy has no notes left (there were 31), both crates take shared libraries in the same version, and `check.sh` runs the linter. All 120 tests passed again.

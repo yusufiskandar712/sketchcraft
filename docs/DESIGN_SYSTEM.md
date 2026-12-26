@@ -33,7 +33,7 @@ Steps of 4 and 6 points. Corners: 5 to 7 for controls, 8 to 10 for menus and car
 
 ## Symbols
 
-Lines on a 24 × 24 grid, 1.55 thick, no fills except dots. They are short text descriptions, drawn at any size without pictures. The logo is a D made of two brush strokes, thick to thin.
+Lines on a 24 × 24 grid, 1.55 thick, no fills except dots. They are short text descriptions, drawn at any size without pictures. The logo and the program icon are a penguin on turquoise, supplied by the owner. The sizes in `crates/app/icon` are made from the picture of 1254 pixels with transparent corners. `file_icon.rs` puts all of them into the program file, the window and the logo use the one of 256 pixels.
 
 ## Controls
 

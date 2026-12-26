@@ -8,4 +8,4 @@
 | 2026-12-26 | Formulas of W3C *Compositing and Blending Level 1* and commonly published blend modes | The math of the blend modes, written from knowledge of these publications | No code was copied |
 | 2026-12-26 | Older programs of the owner on the same computer (another design tool) | How the egui library is called, as an example | No part of them was copied into DrawCraft |
 
-All brushes, tips, grains, symbols, the logo and the banner of the home screen are made by code in this repository.
+All brushes, tips, grains, symbols and the banner of the home screen are made by code in this repository. The program icon is the only picture that is not: the owner supplied it on 2026-12-26 (`Classic Penguin Icon on Dark Turquoise.png`). Who made it and under which license is not recorded here, and has to be settled before a release.
