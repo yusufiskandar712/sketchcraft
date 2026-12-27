@@ -1,0 +1,71 @@
+# Publishes the setup for Windows. To make a new version, change `version` in Cargo.toml, write docs/CHANGELOG.md and push.
+# Nothing happens when that version is published already.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          gh release view "$tag" || echo "new=$tag" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    if: needs.version.outputs.new
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      # The same kind of Rust as on the computer where SketchCraft is made. The icon of the program file needs it.
+      - name: Install Rust for GNU
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+          rustup default stable-x86_64-pc-windows-gnu
+          rustc -vV
+
+      - name: Install Inno Setup
+        run: choco upgrade innosetup --yes --no-progress
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Build the setup
+        run: ./installer.sh
+
+      - name: Look for libraries that Windows does not have
+        run: "! grep -aoiE 'lib(gcc|stdc|winpthread|unwind)[a-z0-9_+.-]*[.]dll' target/release/sketchcraft.exe"
+
+      - name: Try the setup
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item dist/*-setup.exe) '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          Get-Item "$env:LOCALAPPDATA\Programs\SketchCraft\sketchcraft.exe", "$env:LOCALAPPDATA\Programs\SketchCraft\LICENSES.txt" -ErrorAction Stop
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.new }}
+        run: |
+          awk -v v="${TAG#v}" '/^## /{ on = $2 == v; next } on' docs/CHANGELOG.md > notes.md
+          mv dist/*-setup.exe SketchCraft-setup.exe
+          gh release create "$TAG" SketchCraft-setup.exe --target "$GITHUB_SHA" --title "SketchCraft ${TAG#v}" --notes-file notes.md

@@ -2,11 +2,13 @@
 
 What was built, what was tested and what the tests found. Newest first. Only results that were really seen are written here.
 
-## 2026-12-28: a new name
+## 2026-12-28: a new name, and a setup made by GitHub
 
 The program is called SketchCraft now. Before, it was DrawCraft. What people made with it still works: `.drawcraft` files open, brush files with the old name are read, and the settings are copied at the first start. The tests check all three.
 
-All 122 tests that do not need Windows passed on Linux, and clippy had no notes.
+When a new version number is pushed, GitHub runs the tests on Windows, builds the setup, installs it once and publishes it ([release.yml](../.github/workflows/release.yml)).
+
+All 122 tests that do not need Windows passed on Linux, and clippy had no notes. The test of the icon in the program file needs Windows.
 
 ## 2026-12-26: installer
 
