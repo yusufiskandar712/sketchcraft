@@ -1,8 +1,8 @@
 # Architecture
 
 ```
-crates/core   drawcraft-core   the engine: documents, brushes, compositing, files. No window, no user interface.
-crates/app    drawcraft        the program: egui/eframe window, tools, panels, home screen, background jobs.
+crates/core   sketchcraft-core   the engine: documents, brushes, compositing, files. No window, no user interface.
+crates/app    sketchcraft        the program: egui/eframe window, tools, panels, home screen, background jobs.
 ```
 
 The app calls the engine through `edit::Editor`. The tests of the engine use the same functions, so everything a person can do can also be tested without a window.

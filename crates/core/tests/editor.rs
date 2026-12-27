@@ -1,19 +1,19 @@
 //! The editor as a person uses it: strokes, layers, selections, and undo after each of them.
 
-use drawcraft_core::blend::Blend;
-use drawcraft_core::brush::Brush;
-use drawcraft_core::compose::picture;
-use drawcraft_core::doc::{Content, Document};
-use drawcraft_core::edit::{Editor, Place, Tool, Turn};
-use drawcraft_core::fill::{Paint, Search};
-use drawcraft_core::geom::{IRect, P2, p2};
-use drawcraft_core::liquify::Mode;
-use drawcraft_core::mask::{Combine, Mask};
-use drawcraft_core::precision::SymmetryKind;
-use drawcraft_core::raster::fill;
-use drawcraft_core::stroke::{Print, Sample, Stroke, stamp, touched};
-use drawcraft_core::tiles::Pixels;
-use drawcraft_core::warp::Quality;
+use sketchcraft_core::blend::Blend;
+use sketchcraft_core::brush::Brush;
+use sketchcraft_core::compose::picture;
+use sketchcraft_core::doc::{Content, Document};
+use sketchcraft_core::edit::{Editor, Place, Tool, Turn};
+use sketchcraft_core::fill::{Paint, Search};
+use sketchcraft_core::geom::{IRect, P2, p2};
+use sketchcraft_core::liquify::Mode;
+use sketchcraft_core::mask::{Combine, Mask};
+use sketchcraft_core::precision::SymmetryKind;
+use sketchcraft_core::raster::fill;
+use sketchcraft_core::stroke::{Print, Sample, Stroke, stamp, touched};
+use sketchcraft_core::tiles::Pixels;
+use sketchcraft_core::warp::Quality;
 
 const RED: [f32; 3] = [1.0, 0.0, 0.0];
 const BLUE: [f32; 3] = [0.0, 0.0, 1.0];
@@ -34,7 +34,7 @@ fn stroke(e: &mut Editor, tool: Tool, b: &Brush, color: [f32; 3], points: &[P2])
 }
 
 fn look(e: &Editor) -> Vec<[u16; 4]> {
-    picture(e.doc(), e.doc().rect()).into_iter().map(drawcraft_core::color::to_px).collect()
+    picture(e.doc(), e.doc().rect()).into_iter().map(sketchcraft_core::color::to_px).collect()
 }
 
 fn pixel(e: &Editor, x: i32, y: i32) -> [f32; 3] {
@@ -117,7 +117,7 @@ fn tapers_are_thin_at_both_ends_without_pressure() {
 
 #[test]
 fn strokes_are_the_same_every_time_and_however_they_arrive() {
-    let b = drawcraft_core::presets::brushes().into_iter().find(|b| b.name == "Confetti").unwrap();
+    let b = sketchcraft_core::presets::brushes().into_iter().find(|b| b.name == "Confetti").unwrap();
     let points: Vec<_> =
         (0..40).map(|i| Sample { p: p2(20.0 + i as f32 * 6.0, 100.0), pressure: 0.8, t: i as f64 * 0.008 }).collect();
     let run = |size: usize| {
@@ -503,7 +503,7 @@ fn dirty_area_is_small_for_small_strokes() {
 /// The active layer can be a group or gone after an undo. Nothing may panic then.
 #[test]
 fn random_actions_never_panic() {
-    use drawcraft_core::geom::Rng;
+    use sketchcraft_core::geom::Rng;
     for seed in 0..12 {
         let mut e = Editor::new(Document::new(150, 140, 72.0, None));
         let mut r = Rng(seed);
@@ -566,7 +566,7 @@ fn random_actions_never_panic() {
                 .iter()
                 .all(|(_, l)| matches!(l.content, Content::Group(_)) || l.props.blend != Blend::PassThrough)
         );
-        let (back, lost) = drawcraft_core::format::from_bytes(&drawcraft_core::format::to_bytes(doc)).unwrap();
+        let (back, lost) = sketchcraft_core::format::from_bytes(&sketchcraft_core::format::to_bytes(doc)).unwrap();
         assert_eq!((lost, back.flat().len()), (0, doc.flat().len()));
     }
 }

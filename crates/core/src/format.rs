@@ -1,4 +1,4 @@
-//! The `.drawcraft` file. The description for other programs is docs/DOCUMENT_FORMAT_SPEC.md.
+//! The `.sketchcraft` file. The description for other programs is docs/DOCUMENT_FORMAT_SPEC.md.
 //! Files come from anywhere, so nothing in them is trusted.
 
 use crate::compose::thumbnail;
@@ -11,12 +11,20 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::Path;
 
-pub const EXTENSION: &str = "drawcraft";
+pub const EXTENSION: &str = "sketchcraft";
+/// The program was called DrawCraft at first. Drawings from that time are the same inside, so they still open.
+pub const OLD_EXTENSION: &str = "drawcraft";
+/// From the old name too. It stays, so that every drawing starts the same way.
 const MAGIC: &[u8; 8] = b"DRAWCRFT";
 const VERSION: u32 = 1;
 const THUMBNAIL: u32 = 384;
 /// Groups inside of groups. Deeper ones do not come from this program.
 const MAX_DEPTH: usize = 64;
+
+/// Whether the name of a file says that it is a drawing of this program.
+pub fn is_drawing(path: &Path) -> bool {
+    path.extension().is_some_and(|e| [EXTENSION, OLD_EXTENSION].iter().any(|x| e.eq_ignore_ascii_case(x)))
+}
 
 #[derive(Serialize, Deserialize)]
 struct Head {
@@ -149,10 +157,10 @@ enum Next<'a> {
 
 impl<'a> Chunks<'a> {
     fn open(data: &'a [u8]) -> Result<Self, String> {
-        let rest = data.strip_prefix(MAGIC).ok_or("This is not a DrawCraft drawing.")?;
+        let rest = data.strip_prefix(MAGIC).ok_or("This is not a SketchCraft drawing.")?;
         let (version, rest) = rest.split_first_chunk().ok_or("The file ends after its first bytes.")?;
         if u32::from_le_bytes(*version) > VERSION {
-            return Err("This drawing was made with a newer version of DrawCraft.".into());
+            return Err("This drawing was made with a newer version of SketchCraft.".into());
         }
         Ok(Self { rest })
     }
@@ -441,14 +449,14 @@ mod tests {
 
     #[test]
     fn saving_replaces_the_file_and_leaves_no_rest() {
-        let dir = std::env::temp_dir().join(format!("drawcraft-format-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sketchcraft-format-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("a b.drawcraft");
+        let path = dir.join("a b.sketchcraft");
         write_file(&path, b"one").unwrap();
         write_file(&path, b"two").unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"two");
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
-        assert!(write_file(&dir.join("missing/x.drawcraft"), b"").is_err());
+        assert!(write_file(&dir.join("missing/x.sketchcraft"), b"").is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

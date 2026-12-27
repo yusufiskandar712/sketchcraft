@@ -1,9 +1,9 @@
 //! Drawings on the disk. Slow work happens in the background and reports back with a [`Message`].
 
-use drawcraft_core::doc::Document;
-use drawcraft_core::format::{self, EXTENSION, write_file};
-use drawcraft_core::image_io::{self, Export};
 use eframe::egui::{self, ColorImage};
+use sketchcraft_core::doc::Document;
+use sketchcraft_core::format::{self, EXTENSION, write_file};
+use sketchcraft_core::image_io::{self, Export};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -49,7 +49,7 @@ pub enum Message {
 
 pub struct Opened {
     pub doc: Document,
-    /// Pictures of other programs have no DrawCraft file yet.
+    /// Pictures of other programs have no SketchCraft file yet.
     pub is_drawing: bool,
     pub note: Option<String>,
 }
@@ -144,7 +144,7 @@ pub fn write_drawing(doc: &Document, path: &Path) -> Result<(), String> {
 
 pub fn read(path: &Path) -> Result<Opened, String> {
     let data = std::fs::read(path).map_err(|e| format!("{} cannot be read: {e}", path.display()))?;
-    if path.extension().is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION)) {
+    if format::is_drawing(path) {
         let (doc, lost) = format::from_bytes(&data)?;
         let note = (lost > 0)
             .then(|| format!("This file is damaged. {lost} of its parts could not be read; everything else is here."));
@@ -159,7 +159,7 @@ pub fn read(path: &Path) -> Result<Opened, String> {
 
 fn entry(path: &Path) -> Option<Entry> {
     let data = std::fs::metadata(path).ok()?;
-    let is_drawing = data.is_file() && path.extension().is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION));
+    let is_drawing = data.is_file() && format::is_drawing(path);
     let name = path.file_stem()?.to_string_lossy().into_owned();
     is_drawing.then(|| Entry {
         path: path.into(),
@@ -299,11 +299,11 @@ mod tests {
 
     #[test]
     fn drawings_survive_a_crash() {
-        let dir = std::env::temp_dir().join(format!("drawcraft-recovery-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sketchcraft-recovery-{}", std::process::id()));
         let (first, found) = Recovery::start(&dir).unwrap();
         assert!(found.is_empty());
         let doc = Document::new(10, 10, 72.0, None);
-        write_drawing(&doc, &first.folder.join("Lost.drawcraft")).unwrap();
+        write_drawing(&doc, &first.folder.join("Lost.sketchcraft")).unwrap();
         std::thread::sleep(std::time::Duration::from_millis(3));
         let (second, found) = Recovery::start(&dir).unwrap();
         assert!(found.is_empty(), "the first run is still there");
@@ -313,7 +313,7 @@ mod tests {
         first.lock = None;
         std::thread::sleep(std::time::Duration::from_millis(3));
         let (third, found) = Recovery::start(&dir).unwrap();
-        assert_eq!(found, [third.folder.join("Lost.drawcraft")]);
+        assert_eq!(found, [third.folder.join("Lost.sketchcraft")]);
         assert!(!folder.exists() && read(&found[0]).is_ok());
         std::fs::remove_file(&found[0]).unwrap();
         drop((second, third));
@@ -337,26 +337,37 @@ mod tests {
 
     #[test]
     fn files_are_never_replaced() {
-        let dir = std::env::temp_dir().join(format!("drawcraft-storage-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sketchcraft-storage-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let doc = Document::new(40, 30, 72.0, Some([1.0; 3]));
         let a = free_path(&dir, "A", &[]);
         write_drawing(&doc, &a).unwrap();
-        assert_eq!(free_path(&dir, "A", &[]), dir.join("A 2.drawcraft"));
-        assert_eq!(free_path(&dir, "A", &[dir.join("A 2.drawcraft")]), dir.join("A 3.drawcraft"));
+        assert_eq!(free_path(&dir, "A", &[]), dir.join("A 2.sketchcraft"));
+        assert_eq!(free_path(&dir, "A", &[dir.join("A 2.sketchcraft")]), dir.join("A 3.sketchcraft"));
         let b = duplicate(&a).unwrap();
-        assert_eq!(b, dir.join("A copy.drawcraft"));
+        assert_eq!(b, dir.join("A copy.sketchcraft"));
         assert!(rename(&b, "A").is_err());
         let b = rename(&b, "a COPY").unwrap();
         assert_eq!(drawings(&dir).len(), 2);
         let gone = deleted_folder(&dir);
         move_to(&a, &gone).unwrap();
         write_drawing(&doc, &a).unwrap();
-        assert_eq!(move_to(&a, &gone).unwrap(), gone.join("A 2.drawcraft"));
+        assert_eq!(move_to(&a, &gone).unwrap(), gone.join("A 2.sketchcraft"));
         assert_eq!((drawings(&dir).len(), drawings(&gone).len()), (1, 2));
         let (w, h, img) = thumbnail(&b).unwrap();
         assert_eq!((w, h, img.resolution()), (40, 30, [40, 30]));
         assert!(read(&b).unwrap().is_drawing && read(&dir.join("none.png")).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn drawings_of_drawcraft_still_open() {
+        let dir = std::env::temp_dir().join(format!("sketchcraft-old-{}", std::process::id()));
+        let old = dir.join("Old.drawcraft");
+        write_drawing(&Document::new(40, 30, 72.0, None), &old).unwrap();
+        assert_eq!(drawings(&dir).len(), 1);
+        assert!(read(&old).unwrap().is_drawing && thumbnail(&old).is_some());
+        assert_eq!(rename(&old, "Old").unwrap(), dir.join("Old.sketchcraft"), "a new name brings the new ending");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

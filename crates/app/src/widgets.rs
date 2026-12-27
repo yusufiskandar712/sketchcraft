@@ -245,7 +245,7 @@ pub fn separator(ui: &mut Ui) {
 }
 
 pub fn color32(c: [f32; 3]) -> Color32 {
-    let [r, g, b] = drawcraft_core::color::to_bytes(c);
+    let [r, g, b] = sketchcraft_core::color::to_bytes(c);
     Color32::from_rgb(r, g, b)
 }
 

@@ -1,4 +1,4 @@
-//! The brushes and canvas sizes that come with the program. All of them were made for DrawCraft.
+//! The brushes and canvas sizes that come with the program. All of them were made for SketchCraft.
 
 use crate::brush::Brush;
 use crate::texture::{Grain, Tip};

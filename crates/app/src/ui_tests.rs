@@ -6,12 +6,12 @@ use crate::commands::Command;
 use crate::dialogs::Dialog;
 use crate::settings::{Dock, Fingers, Settings};
 use crate::tools::{FillKind, SelectKind, Tool};
-use drawcraft_core::compose::picture;
-use drawcraft_core::geom::{IRect, p2};
 use eframe::egui::{
     self, Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, TouchDeviceId, TouchId, TouchPhase,
     pos2, vec2,
 };
+use sketchcraft_core::compose::picture;
+use sketchcraft_core::geom::{IRect, p2};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -31,7 +31,7 @@ struct Robot {
 
 impl Robot {
     fn new(name: &str) -> Self {
-        let folder = std::env::temp_dir().join(format!("drawcraft-ui-{name}-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("sketchcraft-ui-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         let settings = Settings { library: folder.join("Library"), recovery_minutes: 0.5, ..Settings::default() };
         Settings::save(&folder, &settings.text()).unwrap();
@@ -171,8 +171,8 @@ impl Robot {
     }
     fn simple_brush(&mut self, size: f32) {
         let b = &mut self.app.settings.options.brush;
-        *b = drawcraft_core::brush::Brush { size, smoothing: 0.0, ..Default::default() };
-        self.app.color = drawcraft_core::color::Hsv { h: 0.0, s: 1.0, v: 1.0 };
+        *b = sketchcraft_core::brush::Brush { size, smoothing: 0.0, ..Default::default() };
+        self.app.color = sketchcraft_core::color::Hsv { h: 0.0, s: 1.0, v: 1.0 };
     }
 }
 
@@ -198,7 +198,7 @@ fn from_the_first_screen_to_a_saved_drawing() {
     r.click("Save");
     r.wait("saving", |a| !a.session().unwrap().editor.is_modified());
     let path = r.app.session().unwrap().path.clone().unwrap();
-    assert_eq!(path, r.folder.join("Library").join("Untitled.drawcraft"));
+    assert_eq!(path, r.folder.join("Library").join("Untitled.sketchcraft"));
     r.click("Close Untitled");
     assert!(r.app.sessions.is_empty());
     r.frames(2);
@@ -224,7 +224,7 @@ fn unsaved_work_is_never_closed_without_a_question() {
     r.click("Close Untitled");
     r.key(Key::Enter, Modifiers::NONE);
     r.wait("saving", |a| a.sessions.is_empty());
-    assert!(r.folder.join("Library/Untitled.drawcraft").exists());
+    assert!(r.folder.join("Library/Untitled.sketchcraft").exists());
 }
 
 #[test]
@@ -265,7 +265,7 @@ fn quitting_saves_every_drawing_to_its_own_file() {
         let (a, b) = (r.to(x, 100.0), r.to(x + 30.0, 100.0));
         r.drag(&[a, b]);
         if x == 100.0 {
-            r.app.add(drawcraft_core::doc::Document::new(400, 300, 72.0, Some([1.0; 3])), "Untitled".into());
+            r.app.add(sketchcraft_core::doc::Document::new(400, 300, 72.0, Some([1.0; 3])), "Untitled".into());
             r.frames(3);
         }
     }
@@ -313,7 +313,7 @@ fn a_damaged_file_is_not_replaced() {
     r.simple_brush(150.0);
     let (a, b) = (r.to(80.0, 100.0), r.to(320.0, 200.0));
     r.drag(&[a, b]);
-    let path = r.folder.join("Library/Old.drawcraft");
+    let path = r.folder.join("Library/Old.sketchcraft");
     crate::storage::write_drawing(r.app.session().unwrap().editor.doc(), &path).unwrap();
     let mut bytes = std::fs::read(&path).unwrap();
     let place = bytes.len() - 60;
@@ -343,7 +343,7 @@ fn a_crash_loses_nothing() {
     // As if this run had ended: its folder has no lock anymore.
     let left = r.folder.join("Library/Recovery/old");
     std::fs::create_dir_all(&left).unwrap();
-    std::fs::rename(&file, left.join("Lost.drawcraft")).unwrap();
+    std::fs::rename(&file, left.join("Lost.sketchcraft")).unwrap();
     let ctx = Context::default();
     let app = App::new(&ctx, r.folder.clone());
     let old = std::mem::replace(&mut r.app, app);
@@ -374,15 +374,15 @@ fn every_tool_works_with_the_mouse() {
     assert_eq!((r.pixel(100, 100), r.pixel(100, 130)), (WHITE, RED));
     // Fill.
     r.click("Fill (G)");
-    r.app.color = drawcraft_core::color::Hsv { h: 2.0 / 3.0, s: 1.0, v: 1.0 };
+    r.app.color = sketchcraft_core::color::Hsv { h: 2.0 / 3.0, s: 1.0, v: 1.0 };
     let at = r.to(100.0, 130.0);
     r.click_at(at);
     assert_eq!(r.pixel(100, 135), [0, 0, 255]);
     // Eyedropper.
-    r.app.color = drawcraft_core::color::Hsv { h: 0.0, s: 0.0, v: 0.0 };
+    r.app.color = sketchcraft_core::color::Hsv { h: 0.0, s: 0.0, v: 0.0 };
     r.click("Eyedropper (I)");
     r.click_at(at);
-    assert_eq!(drawcraft_core::color::hex(r.app.color.rgb()), "0000FF");
+    assert_eq!(sketchcraft_core::color::hex(r.app.color.rgb()), "0000FF");
     // Select and clear.
     r.click("Select (M)");
     r.app.settings.options.select = SelectKind::Rectangle;
@@ -423,7 +423,7 @@ fn every_tool_works_with_the_mouse() {
 #[test]
 fn gradients_and_the_second_color() {
     let mut r = Robot::with_drawing("gradient");
-    r.app.color = drawcraft_core::color::Hsv { h: 0.0, s: 0.0, v: 0.0 };
+    r.app.color = sketchcraft_core::color::Hsv { h: 0.0, s: 0.0, v: 0.0 };
     r.app.choose_tool(Tool::Fill);
     r.app.settings.options.fill = FillKind::Linear;
     let (a, b) = (r.to(0.0, 100.0), r.to(400.0, 100.0));
@@ -516,7 +516,7 @@ fn the_touch_button_turns_the_brush_into_an_eraser() {
     r.app.color.s = 0.0;
     let at = r.to(120.0, 100.0);
     r.click_at(at);
-    assert_eq!(drawcraft_core::color::hex(r.app.color.rgb()), "FF0000", "it picks colors");
+    assert_eq!(sketchcraft_core::color::hex(r.app.color.rgb()), "FF0000", "it picks colors");
     r.click("Touch button");
     assert!(!r.app.input.locked);
 }
@@ -529,7 +529,7 @@ fn layers_with_the_mouse() {
     let (a, b) = (r.to(100.0, 100.0), r.to(300.0, 100.0));
     r.drag(&[a, a.lerp(b, 0.5), b]);
     r.click("New layer");
-    r.app.color = drawcraft_core::color::Hsv { h: 2.0 / 3.0, s: 1.0, v: 1.0 };
+    r.app.color = sketchcraft_core::color::Hsv { h: 2.0 / 3.0, s: 1.0, v: 1.0 };
     let (a, b) = (r.to(200.0, 50.0), r.to(200.0, 150.0));
     r.drag(&[a, a.lerp(b, 0.5), b]);
     assert_eq!(r.pixel(200, 100), [0, 0, 255]);

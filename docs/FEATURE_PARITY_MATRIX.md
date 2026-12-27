@@ -1,6 +1,6 @@
 # Feature matrix
 
-What DrawCraft can do compared with what the public pages say about painting programs of this kind, with Adobe Fresco as the example.
+What SketchCraft can do compared with what the public pages say about painting programs of this kind, with Adobe Fresco as the example.
 
 - What each feature does and when it is accepted: [FUNCTIONAL_SPECIFICATIONS.md](FUNCTIONAL_SPECIFICATIONS.md) (same numbers).
 - How it is built: [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) and the engine specs.

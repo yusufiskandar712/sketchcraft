@@ -4,19 +4,19 @@ use crate::app::App;
 use crate::icons::{self, Icon};
 use crate::theme;
 use crate::widgets::{Bar, entry, hint, icon_button_sized, pick, row, title, toggle};
-use drawcraft_core::brush::{Brush, MAX_SIZE, from_file, to_file};
-use drawcraft_core::compose::picture;
-use drawcraft_core::doc::Document;
-use drawcraft_core::edit::{Editor, Tool as Kind};
-use drawcraft_core::format::write_file;
-use drawcraft_core::geom::p2;
-use drawcraft_core::presets;
-use drawcraft_core::stroke::{Sample, preview};
-use drawcraft_core::texture::{Grain, Tip};
 use eframe::egui::{
     self, Align2, Color32, ColorImage, Context, Id, Rect, Role, ScrollArea, Sense, StrokeKind, TextureHandle,
     TextureOptions, Ui, WidgetInfo, pos2, vec2,
 };
+use sketchcraft_core::brush::{Brush, MAX_SIZE, from_file, to_file};
+use sketchcraft_core::compose::picture;
+use sketchcraft_core::doc::Document;
+use sketchcraft_core::edit::{Editor, Tool as Kind};
+use sketchcraft_core::format::write_file;
+use sketchcraft_core::geom::p2;
+use sketchcraft_core::presets;
+use sketchcraft_core::stroke::{Sample, preview};
+use sketchcraft_core::texture::{Grain, Tip};
 use std::collections::HashMap;
 
 /// Next to the categories of the brushes themselves.
@@ -194,7 +194,7 @@ impl App {
             if entry(ui, "Delete", "") {
                 self.brushes.remove(i);
                 self.tell(format!(
-                    "Deleted {}. \"Restore original brushes\" brings back brushes that came with DrawCraft.",
+                    "Deleted {}. \"Restore original brushes\" brings back brushes that came with SketchCraft.",
                     b.name
                 ));
             }
@@ -204,7 +204,7 @@ impl App {
     fn library_menu(&mut self, ui: &mut Ui) {
         ui.set_width(230.0);
         if entry(ui, "Import brushes", "") {
-            let files = rfd::FileDialog::new().add_filter("DrawCraft brushes", &["json"]).pick_files();
+            let files = rfd::FileDialog::new().add_filter("SketchCraft brushes", &["json"]).pick_files();
             for path in files.into_iter().flatten() {
                 match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| from_file(&t)) {
                     Ok(list) => {
@@ -238,7 +238,7 @@ impl App {
 
     fn export_brushes(&mut self, list: &[Brush], name: &str) {
         let file = format!("{}.json", crate::storage::clean_name(name));
-        let dialog = rfd::FileDialog::new().add_filter("DrawCraft brushes", &["json"]).set_file_name(file);
+        let dialog = rfd::FileDialog::new().add_filter("SketchCraft brushes", &["json"]).set_file_name(file);
         if let Some(path) = dialog.save_file() {
             match write_file(&path, to_file(list).as_bytes()) {
                 Ok(()) => self.tell("Exported brushes"),

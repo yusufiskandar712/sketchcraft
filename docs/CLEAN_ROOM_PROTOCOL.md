@@ -1,6 +1,6 @@
 # Clean-room protocol
 
-DrawCraft reproduces the *kinds of things* a painting program can do. It does not reproduce how any other program does them.
+SketchCraft reproduces the *kinds of things* a painting program can do. It does not reproduce how any other program does them.
 
 ## Never used
 
@@ -26,4 +26,4 @@ Names, colors, layout, symbols and wording are our own. The word "Fresco" and ot
 
 ## What this protocol is not
 
-It is a working rule, not a legal certificate. The strongest form of clean-room work has two separate teams. Here one AI agent wrote the specification first and the code afterwards, so the separation is in time and in documents, not between people. Anybody who wants to sell DrawCraft should ask a lawyer, also about patents, which this project has not searched.
+It is a working rule, not a legal certificate. The strongest form of clean-room work has two separate teams. Here one AI agent wrote the specification first and the code afterwards, so the separation is in time and in documents, not between people. Anybody who wants to sell SketchCraft should ask a lawyer, also about patents, which this project has not searched.

@@ -7,12 +7,12 @@ use crate::icons::{self, Icon};
 use crate::storage::{self, Entry};
 use crate::theme;
 use crate::widgets::{entry, hint, icon_button_sized, primary, title};
-use drawcraft_core::presets::{DIGITAL, PRINT, Size, brushes};
-use drawcraft_core::stroke::preview;
 use eframe::egui::{
     self, Align, Align2, CentralPanel, Color32, ColorImage, Context, Frame, Layout, Margin, Panel, Rect, RichText,
     Role, ScrollArea, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui, WidgetInfo, pos2, vec2,
 };
+use sketchcraft_core::presets::{DIGITAL, PRINT, Size, brushes};
+use sketchcraft_core::stroke::preview;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::SystemTime;
@@ -76,7 +76,7 @@ impl Home {
             ];
             for (name, size, color, [x0, y0, w, h]) in strokes {
                 let Some(b) = all.iter().find(|b| b.name == name) else { continue };
-                let px = preview(&drawcraft_core::brush::Brush { size, ..b.clone() }, color, w as u32, h as u32);
+                let px = preview(&sketchcraft_core::brush::Brush { size, ..b.clone() }, color, w as u32, h as u32);
                 for (i, p) in px.chunks(4).enumerate() {
                     let (x, y) = (x0 + i % w, y0 + i / w);
                     if x < W && y < H {
@@ -137,7 +137,7 @@ impl App {
         ui.horizontal(|ui| {
             let (rect, _) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::hover());
             icons::logo(ui, rect);
-            ui.label(RichText::new("DrawCraft").font(theme::bold(17.0)));
+            ui.label(RichText::new("SketchCraft").font(theme::bold(17.0)));
         });
         ui.add_space(12.0);
         ui.spacing_mut().item_spacing.y = 4.0;

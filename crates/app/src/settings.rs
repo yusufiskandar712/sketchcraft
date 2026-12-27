@@ -2,11 +2,11 @@
 
 use crate::theme::Look;
 use crate::tools::Options;
-use drawcraft_core::brush::{Brush, PressureCurve};
-use drawcraft_core::color::Rgb;
-use drawcraft_core::format::write_file;
-use drawcraft_core::presets;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use sketchcraft_core::brush::{Brush, PressureCurve};
+use sketchcraft_core::color::Rgb;
+use sketchcraft_core::format::write_file;
+use sketchcraft_core::presets;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -66,7 +66,7 @@ impl Default for Settings {
         Self {
             look: Look::Dark,
             scale: 1.0,
-            library: std::env::var_os("DRAWCRAFT_HOME").map_or(documents, PathBuf::from).join("DrawCraft"),
+            library: std::env::var_os("SKETCHCRAFT_HOME").map_or(documents, PathBuf::from).join("SketchCraft"),
             recovery_minutes: 2.0,
             history_mb: 768.0,
             fingers: Fingers::Auto,
@@ -100,9 +100,22 @@ impl Default for Settings {
 /// The folder for settings and brushes.
 pub fn folder() -> PathBuf {
     let from = |name: &str| std::env::var_os(name).map(PathBuf::from);
-    from("DRAWCRAFT_HOME")
-        .or_else(|| from("APPDATA").map(|p| p.join("DrawCraft")))
-        .unwrap_or_else(|| "DrawCraft".into())
+    from("SKETCHCRAFT_HOME")
+        .or_else(|| from("APPDATA").map(|p| p.join("SketchCraft")))
+        .unwrap_or_else(|| "SketchCraft".into())
+}
+
+/// The program was called DrawCraft at first. Its settings and brushes are copied at the first start. The settings also
+/// name the folder with the drawings, so these are still found.
+pub fn take_over(old: &Path, new: &Path) {
+    if new.exists() {
+        return;
+    }
+    for file in ["settings.json", "brushes.json"] {
+        if old.join(file).is_file() && std::fs::create_dir_all(new).is_ok() {
+            let _ = std::fs::copy(old.join(file), new.join(file));
+        }
+    }
 }
 
 /// A file that cannot be read is kept under another name, so that nothing is lost.
@@ -141,7 +154,7 @@ impl Settings {
 
 pub fn load_brushes(folder: &Path) -> Vec<Brush> {
     let path = folder.join("brushes.json");
-    let read = std::fs::read_to_string(&path).ok().and_then(|t| match drawcraft_core::brush::from_file(&t) {
+    let read = std::fs::read_to_string(&path).ok().and_then(|t| match sketchcraft_core::brush::from_file(&t) {
         Ok(b) if !b.is_empty() => Some(b),
         _ => {
             let _ = std::fs::rename(&path, path.with_extension("damaged.json"));
@@ -152,7 +165,7 @@ pub fn load_brushes(folder: &Path) -> Vec<Brush> {
 }
 
 pub fn save_brushes(folder: &Path, brushes: &[Brush]) -> Result<(), String> {
-    store(&folder.join("brushes.json"), &drawcraft_core::brush::to_file(brushes))
+    store(&folder.join("brushes.json"), &sketchcraft_core::brush::to_file(brushes))
 }
 
 #[cfg(test)]
@@ -161,7 +174,7 @@ mod tests {
 
     #[test]
     fn settings_and_brushes_come_back() {
-        let dir = std::env::temp_dir().join(format!("drawcraft-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sketchcraft-settings-{}", std::process::id()));
         let mut s = Settings { left_handed: true, ..Settings::default() };
         s.shortcuts.insert("Undo".into(), "F5".into());
         Settings::save(&dir, &s.text()).unwrap();
@@ -176,6 +189,26 @@ mod tests {
         brushes[0].name = "Mine".into();
         save_brushes(&dir, &brushes).unwrap();
         assert_eq!(load_brushes(&dir), brushes);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn settings_of_drawcraft_are_taken_over_once() {
+        let dir = std::env::temp_dir().join(format!("sketchcraft-take-over-{}", std::process::id()));
+        let (old, new) = (dir.join("DrawCraft"), dir.join("SketchCraft"));
+        take_over(&old, &new);
+        assert!(!new.exists(), "there is nothing to take over");
+
+        let s = Settings { library: dir.join("My drawings"), ..Settings::default() };
+        Settings::save(&old, &s.text()).unwrap();
+        save_brushes(&old, &presets::brushes()[..3]).unwrap();
+        take_over(&old, &new);
+        assert_eq!(Settings::load(&new), s, "also the folder with the drawings");
+        assert_eq!(load_brushes(&new).len(), 3);
+
+        Settings::save(&old, &Settings::default().text()).unwrap();
+        take_over(&old, &new);
+        assert_eq!(Settings::load(&new), s, "only the first time");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

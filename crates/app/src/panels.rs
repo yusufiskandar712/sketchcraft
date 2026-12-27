@@ -11,16 +11,16 @@ use crate::widgets::{
     Bar, choices, entry, hint, icon_button, icon_button_sized, icon_choices, pick, primary, separator, swatch, title,
     toggle,
 };
-use drawcraft_core::brush::MAX_SIZE;
-use drawcraft_core::edit::Turn;
-use drawcraft_core::geom::p2;
-use drawcraft_core::liquify::Mode;
-use drawcraft_core::mask::Combine;
-use drawcraft_core::precision::{GridKind, SymmetryKind};
-use drawcraft_core::shapes::Shape;
 use eframe::egui::{
     self, Align, CentralPanel, CornerRadius, Frame, Layout, Margin, Panel, RichText, ScrollArea, Sense, Ui, vec2,
 };
+use sketchcraft_core::brush::MAX_SIZE;
+use sketchcraft_core::edit::Turn;
+use sketchcraft_core::geom::p2;
+use sketchcraft_core::liquify::Mode;
+use sketchcraft_core::mask::Combine;
+use sketchcraft_core::precision::{GridKind, SymmetryKind};
+use sketchcraft_core::shapes::Shape;
 
 const TOOLS: [(Tool, Icon, Command); 9] = [
     (Tool::Brush, Icon::Brush, Command::Brush),

@@ -5,13 +5,13 @@ use crate::commands::Command;
 use crate::icons::{self, Icon};
 use crate::theme;
 use crate::widgets::{Bar, entry, hint, icon_button, icon_button_sized, swatch, title};
-use drawcraft_core::blend::Blend;
-use drawcraft_core::doc::{Layer, LayerId, LayerMask, Props};
-use drawcraft_core::edit::{Editor, Place};
 use eframe::egui::{
     self, Align, Align2, Color32, Id, Layout, Rect, Role, ScrollArea, Sense, Stroke, StrokeKind, Ui, WidgetInfo, pos2,
     vec2,
 };
+use sketchcraft_core::blend::Blend;
+use sketchcraft_core::doc::{Layer, LayerId, LayerMask, Props};
+use sketchcraft_core::edit::{Editor, Place};
 
 pub fn blend_menu(ui: &mut Ui, id: &str, value: &mut Blend, group: bool) -> bool {
     let old = *value;

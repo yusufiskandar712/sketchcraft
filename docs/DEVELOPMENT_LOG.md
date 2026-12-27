@@ -2,6 +2,12 @@
 
 What was built, what was tested and what the tests found. Newest first. Only results that were really seen are written here.
 
+## 2026-12-28: a new name
+
+The program is called SketchCraft now. Before, it was DrawCraft. What people made with it still works: `.drawcraft` files open, brush files with the old name are read, and the settings are copied at the first start. The tests check all three.
+
+All 122 tests that do not need Windows passed on Linux, and clippy had no notes.
+
 ## 2026-12-26: installer
 
 `installer.sh` makes one setup file of 7.5 MB with Inno Setup 6.7.3. All license texts of the libraries come along in `LICENSES.txt`.

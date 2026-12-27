@@ -193,20 +193,22 @@ impl PressureCurve {
 /// Several brushes in one file.
 #[derive(Serialize, Deserialize)]
 struct BrushFile {
-    drawcraft_brushes: u32,
+    /// Files from the time when the program was called DrawCraft have the old name here.
+    #[serde(alias = "drawcraft_brushes")]
+    sketchcraft_brushes: u32,
     brushes: Vec<Brush>,
 }
 
 pub fn to_file(brushes: &[Brush]) -> String {
-    let file = BrushFile { drawcraft_brushes: 1, brushes: brushes.to_vec() };
+    let file = BrushFile { sketchcraft_brushes: 1, brushes: brushes.to_vec() };
     serde_json::to_string_pretty(&file).expect("plain values can be written")
 }
 
 pub fn from_file(text: &str) -> Result<Vec<Brush>, String> {
     let file: BrushFile =
-        serde_json::from_str(text).map_err(|e| format!("This is not a file with DrawCraft brushes: {e}"))?;
-    if file.drawcraft_brushes != 1 {
-        return Err("These brushes were made with a newer version of DrawCraft.".into());
+        serde_json::from_str(text).map_err(|e| format!("This is not a file with SketchCraft brushes: {e}"))?;
+    if file.sketchcraft_brushes != 1 {
+        return Err("These brushes were made with a newer version of SketchCraft.".into());
     }
     Ok(file.brushes.into_iter().map(Brush::checked).collect())
 }
@@ -219,11 +221,16 @@ mod tests {
     fn files() {
         let b = Brush { name: "A".into(), size: 80.0, tip: Tip::Chalk, ..Brush::default() };
         assert_eq!(from_file(&to_file(std::slice::from_ref(&b))).unwrap(), [b]);
-        let wild = r#"{"drawcraft_brushes":1,"brushes":[{"name":" ","size":1e30,"count":4000,"flow":-3}]}"#;
+        let wild = r#"{"sketchcraft_brushes":1,"brushes":[{"name":" ","size":1e30,"count":4000,"flow":-3}]}"#;
         let b = &from_file(wild).unwrap()[0];
         assert_eq!((b.name.as_str(), b.size, b.count, b.flow), ("Brush", MAX_SIZE, 16, 0.0));
+        assert_eq!(
+            from_file(&wild.replace("sketchcraft", "drawcraft")).unwrap(),
+            std::slice::from_ref(b),
+            "the old name"
+        );
         assert!(from_file("{}").is_err() && from_file("").is_err());
-        assert!(from_file(r#"{"drawcraft_brushes":2,"brushes":[]}"#).unwrap_err().contains("newer"));
+        assert!(from_file(r#"{"sketchcraft_brushes":2,"brushes":[]}"#).unwrap_err().contains("newer"));
     }
 
     #[test]

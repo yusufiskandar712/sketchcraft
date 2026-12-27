@@ -1,4 +1,4 @@
-//! The painting engine of DrawCraft. Nothing in here knows about windows or widgets.
+//! The painting engine of SketchCraft. Nothing in here knows about windows or widgets.
 
 pub mod blend;
 pub mod brush;

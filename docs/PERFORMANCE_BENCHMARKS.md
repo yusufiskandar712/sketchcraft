@@ -1,6 +1,6 @@
 # Measured speed
 
-Only measured numbers. To repeat: `cargo run --release -p drawcraft-core --example bench`, with nothing else running. It takes about a minute.
+Only measured numbers. To repeat: `cargo run --release -p sketchcraft-core --example bench`, with nothing else running. It takes about a minute.
 
 ## Computer
 

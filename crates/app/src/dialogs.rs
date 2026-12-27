@@ -6,13 +6,13 @@ use crate::icons;
 use crate::settings::Fingers;
 use crate::theme::{self, Look};
 use crate::widgets::{Bar, choices, hint, pick, primary, row, title, toggle};
-use drawcraft_core::brush::PressureCurve;
-use drawcraft_core::doc::{Document, MAX_SIDE, check_size};
-use drawcraft_core::image_io::{Export, Kind};
 use eframe::egui::{
     self, Align, Context, DragValue, Event, Id, Key, Layout, Modal, Pos2, Rect, RichText, Role, ScrollArea, Sense,
     Shape, Stroke, Ui, WidgetInfo, pos2, vec2,
 };
+use sketchcraft_core::brush::PressureCurve;
+use sketchcraft_core::doc::{Document, MAX_SIDE, check_size};
+use sketchcraft_core::image_io::{Export, Kind};
 use std::path::PathBuf;
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -550,12 +550,12 @@ fn about(ui: &mut Ui) {
         let (rect, _) = ui.allocate_exact_size(vec2(44.0, 44.0), Sense::hover());
         icons::logo(ui, rect);
         ui.vertical(|ui| {
-            ui.label(RichText::new("DrawCraft").font(theme::bold(17.0)));
+            ui.label(RichText::new("SketchCraft").font(theme::bold(17.0)));
             hint(ui, concat!("Version ", env!("CARGO_PKG_VERSION")));
         });
     });
     ui.label("A program for drawing and painting. Written from scratch in Rust, under the MIT license.");
-    ui.label("DrawCraft is not made by Adobe and has nothing to do with Adobe. It contains no code, brushes, symbols or pictures of other painting programs.");
+    ui.label("SketchCraft is not made by Adobe and has nothing to do with Adobe. It contains no code, brushes, symbols or pictures of other painting programs.");
     ui.label(
         "Made with egui, image, rayon and other open libraries. Their licenses are in LICENSES.txt, next to the program.",
     );

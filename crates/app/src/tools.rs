@@ -3,21 +3,21 @@
 use crate::app::App;
 use crate::icons::Icon;
 use crate::session::Frame;
-use drawcraft_core::blend::Blend;
-use drawcraft_core::brush::Brush;
-use drawcraft_core::color::Hsv;
-use drawcraft_core::edit::{self, Editor};
-use drawcraft_core::fill::{GradientKind, Paint, Search};
-use drawcraft_core::geom::{IRect, P2, p2};
-use drawcraft_core::liquify::Mode;
-use drawcraft_core::mask::{Combine, Mask};
-use drawcraft_core::precision::Grid;
-use drawcraft_core::raster;
-use drawcraft_core::shapes::{Shape, corners, snap_angle};
-use drawcraft_core::stroke::Sample;
-use drawcraft_core::warp::Quality;
-use drawcraft_core::{brush, presets};
 use serde::{Deserialize, Serialize};
+use sketchcraft_core::blend::Blend;
+use sketchcraft_core::brush::Brush;
+use sketchcraft_core::color::Hsv;
+use sketchcraft_core::edit::{self, Editor};
+use sketchcraft_core::fill::{GradientKind, Paint, Search};
+use sketchcraft_core::geom::{IRect, P2, p2};
+use sketchcraft_core::liquify::Mode;
+use sketchcraft_core::mask::{Combine, Mask};
+use sketchcraft_core::precision::Grid;
+use sketchcraft_core::raster;
+use sketchcraft_core::shapes::{Shape, corners, snap_angle};
+use sketchcraft_core::stroke::Sample;
+use sketchcraft_core::warp::Quality;
+use sketchcraft_core::{brush, presets};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Tool {

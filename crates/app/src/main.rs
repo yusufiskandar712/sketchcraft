@@ -37,9 +37,11 @@ fn main() -> eframe::Result {
     }
     #[cfg(windows)]
     tell_installer();
+    let folder = settings::folder();
+    settings::take_over(&folder.with_file_name("DrawCraft"), &folder);
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
-            .with_title("DrawCraft")
+            .with_title("SketchCraft")
             .with_icon(icons::program())
             .with_inner_size(vec2(1280.0, 800.0))
             .with_min_inner_size(vec2(760.0, 480.0))
@@ -47,10 +49,10 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "DrawCraft",
+        "SketchCraft",
         options,
         Box::new(move |cc| {
-            let mut app = App::new(&cc.egui_ctx, settings::folder());
+            let mut app = App::new(&cc.egui_ctx, folder);
             files.iter().for_each(|f| app.open(f));
             Ok(Box::new(app))
         }),
@@ -65,7 +67,7 @@ fn tell_installer() {
     unsafe extern "system" {
         fn CreateMutexW(security: *const c_void, owned: i32, name: *const u16) -> *mut c_void;
     }
-    let name: Vec<u16> = "DrawCraft.Running\0".encode_utf16().collect();
+    let name: Vec<u16> = "SketchCraft.Running\0".encode_utf16().collect();
     // Windows removes the name when the program ends.
     unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
 }
@@ -74,14 +76,14 @@ fn tell_installer() {
 #[cfg(debug_assertions)]
 fn capture(folder: PathBuf) -> eframe::Result {
     let viewport = ViewportBuilder::default()
-        .with_title("DrawCraft pictures")
+        .with_title("SketchCraft pictures")
         .with_inner_size(vec2(1366.0, 768.0))
         .with_position([-12000.0, -12000.0])
         .with_active(false)
         .with_taskbar(false);
     let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(
-        "DrawCraft pictures",
+        "SketchCraft pictures",
         options,
         Box::new(|cc| Ok(Box::new(capture::Tour::new(&cc.egui_ctx, folder)))),
     )

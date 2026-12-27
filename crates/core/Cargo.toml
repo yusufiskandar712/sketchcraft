@@ -1,6 +1,6 @@
 [package]
-name = "drawcraft-core"
-description = "The painting engine of DrawCraft, without any user interface"
+name = "sketchcraft-core"
+description = "The painting engine of SketchCraft, without any user interface"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

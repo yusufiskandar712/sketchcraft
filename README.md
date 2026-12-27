@@ -1,4 +1,4 @@
-# DrawCraft
+# SketchCraft
 
 A program for drawing and painting on Windows, written from scratch in Rust.
 
@@ -9,7 +9,7 @@ A program for drawing and painting on Windows, written from scratch in Rust.
 - Its own safe file format, recovery after a crash, export to PNG, JPEG, WebP, TIFF and BMP.
 - Works without an account and without the internet.
 
-DrawCraft is not made by Adobe and has nothing to do with Adobe. How it was built without copying anything is written in [docs/CLEAN_ROOM_PROTOCOL.md](docs/CLEAN_ROOM_PROTOCOL.md).
+SketchCraft is not made by Adobe and has nothing to do with Adobe. How it was built without copying anything is written in [docs/CLEAN_ROOM_PROTOCOL.md](docs/CLEAN_ROOM_PROTOCOL.md).
 
 ## State
 
@@ -20,16 +20,16 @@ Version 0.1.0. Painting, layers and editing work. Vector layers, watercolor, oil
 Needs Rust 1.95 or newer.
 
 ```
-cargo run --release -p drawcraft
+cargo run --release -p sketchcraft
 ```
 
-The program is one file, `target/release/drawcraft.exe`. It can also open files: `drawcraft picture.png drawing.drawcraft`.
+The program is one file, `target/release/sketchcraft.exe`. It can also open files: `sketchcraft picture.png drawing.sketchcraft`.
 
-Drawings are stored in `Documents\DrawCraft` (Settings > Folder for drawings), settings in `%APPDATA%\DrawCraft`. To keep everything in another place, set the environment variable `DRAWCRAFT_HOME` to a folder.
+Drawings are stored in `Documents\SketchCraft` (Settings > Folder for drawings), settings in `%APPDATA%\SketchCraft`. To keep everything in another place, set the environment variable `SKETCHCRAFT_HOME` to a folder.
 
-The installer: `./installer.sh` builds the program and writes `dist/DrawCraft-<version>-setup.exe`. It needs [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 in `D:\Rust\InnoSetup`. The setup needs no administrator rights, adds DrawCraft to the start menu and opens `.drawcraft` files with it. Removing the program keeps all drawings and settings. The setup is not signed, so Windows warns about an unknown publisher.
+The installer: `./installer.sh` builds the program and writes `dist/SketchCraft-<version>-setup.exe`. It needs [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 in `D:\Rust\InnoSetup`. The setup needs no administrator rights, adds SketchCraft to the start menu and opens `.sketchcraft` files with it. Removing the program keeps all drawings and settings. The setup is not signed, so Windows warns about an unknown publisher.
 
-The scripts `test.sh`, `check.sh`, `capture.sh`, `licenses.sh` and `installer.sh` are for Git Bash and set the paths of the Rust installation on the computer where DrawCraft is made. On other computers use `cargo test` directly.
+The scripts `test.sh`, `check.sh`, `capture.sh`, `licenses.sh` and `installer.sh` are for Git Bash and set the paths of the Rust installation on the computer where SketchCraft is made. On other computers use `cargo test` directly.
 
 ## First steps
 

@@ -9,7 +9,7 @@ grep -E '^warning' -A6 $log/build.txt
 pids=
 for exe in $(grep -v '"kind":\["example"\]' $log/build.json | grep -o '"executable":"[^"]*"' | cut -d'"' -f4 | sed 's/\\\\/\//g'); do
     name=$(basename "$exe" .exe | sed 's/-[0-9a-f]*$//')
-    case $exe in *drawcraft_core*|*drawcraft-core*) dir=crates/core ;; *) dir=crates/app ;; esac
+    case $exe in *sketchcraft_core*|*sketchcraft-core*) dir=crates/core ;; *) dir=crates/app ;; esac
     (cd $dir && CARGO_MANIFEST_DIR=$(pwd -W 2>/dev/null || pwd) timeout 150 "$exe" --test-threads 2 >../../$log/$name.txt 2>&1; echo $? >../../$log/$name.code) &
     names="$names $name"
 done

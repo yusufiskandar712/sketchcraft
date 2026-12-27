@@ -1,10 +1,10 @@
 //! Compares strokes with pictures that a person looked at and accepted.
-//! After a change that is meant to look different: `DRAWCRAFT_BLESS=1 cargo test -p drawcraft-core --test golden`,
+//! After a change that is meant to look different: `SKETCHCRAFT_BLESS=1 cargo test -p sketchcraft-core --test golden`,
 //! then look at the new pictures before they are committed.
 
-use drawcraft_core::image_io::{from_rgba8, open, png8};
-use drawcraft_core::presets::brushes;
-use drawcraft_core::stroke::preview;
+use sketchcraft_core::image_io::{from_rgba8, open, png8};
+use sketchcraft_core::presets::brushes;
+use sketchcraft_core::stroke::preview;
 use std::path::PathBuf;
 
 const W: u32 = 300;
@@ -27,7 +27,7 @@ fn brushes_look_as_accepted() {
         }
     }
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden/brushes.png");
-    if std::env::var_os("DRAWCRAFT_BLESS").is_some() {
+    if std::env::var_os("SKETCHCRAFT_BLESS").is_some() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, png8(&sheet, w, h, 72.0).unwrap()).unwrap();
         return;

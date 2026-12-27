@@ -2,7 +2,7 @@
 
 ## Not tried
 
-- **Real pen and touch screen.** Pressure, palm and gestures are tested with simulated input only. The computer where DrawCraft was made had no such hardware.
+- **Real pen and touch screen.** Pressure, palm and gestures are tested with simulated input only. The computer where SketchCraft was made had no such hardware.
 - Screens with a scale above 100%, more than one screen.
 - Screen readers. All controls have names, but nobody listened to them.
 - Windows 10, Windows on ARM.
@@ -28,4 +28,4 @@ Numbers are in [PERFORMANCE_BENCHMARKS.md](PERFORMANCE_BENCHMARKS.md). On a lapt
 
 ## Folder for drawings
 
-The default is `Documents\DrawCraft` in the folder of the user. When OneDrive has moved the Documents folder, Windows Explorer shows another Documents folder than the one DrawCraft uses. The home screen names the real folder, and Settings can change it.
+The default is `Documents\SketchCraft` in the folder of the user. When OneDrive has moved the Documents folder, Windows Explorer shows another Documents folder than the one SketchCraft uses. The home screen names the real folder, and Settings can change it.

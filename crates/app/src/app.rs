@@ -10,17 +10,17 @@ use crate::settings::{Dock, Settings, load_brushes, save_brushes};
 use crate::storage::{self, Jobs, Message, Recovery};
 use crate::theme;
 use crate::tools::{Box4, Drag, Tool, center};
-use drawcraft_core::brush::Brush;
-use drawcraft_core::color::{Hsv, to_bytes};
-use drawcraft_core::doc::{Document, LayerId};
-use drawcraft_core::edit::{Clip, Done, Turn};
-use drawcraft_core::fill::Paint;
-use drawcraft_core::format::EXTENSION;
-use drawcraft_core::geom::p2;
-use drawcraft_core::image_io;
-use drawcraft_core::mask::Mask;
-use drawcraft_core::precision::SymmetryKind;
 use eframe::egui::{self, Color32, ColorImage, Context, Event, Id, Key, Rect, Ui, ViewportCommand, vec2};
+use sketchcraft_core::brush::Brush;
+use sketchcraft_core::color::{Hsv, to_bytes};
+use sketchcraft_core::doc::{Document, LayerId};
+use sketchcraft_core::edit::{Clip, Done, Turn};
+use sketchcraft_core::fill::Paint;
+use sketchcraft_core::format::{self, EXTENSION, OLD_EXTENSION};
+use sketchcraft_core::geom::p2;
+use sketchcraft_core::image_io;
+use sketchcraft_core::mask::Mask;
+use sketchcraft_core::precision::SymmetryKind;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -180,7 +180,7 @@ impl App {
     }
 
     pub fn new_drawing(&mut self, w: u32, h: u32, ppi: f32, paper: Option<[f32; 3]>) {
-        if let Err(problem) = drawcraft_core::doc::check_size(w, h) {
+        if let Err(problem) = sketchcraft_core::doc::check_size(w, h) {
             return self.complain(problem);
         }
         let used = |n: &String| self.sessions.iter().any(|s| s.name == *n) || self.home.has(n);
@@ -240,7 +240,7 @@ impl App {
     fn save_as(&mut self, i: usize) {
         let Some(s) = self.sessions.get(i) else { return };
         let dialog = rfd::FileDialog::new()
-            .add_filter("DrawCraft drawing", &[EXTENSION])
+            .add_filter("SketchCraft drawing", &[EXTENSION])
             .set_directory(s.path.as_deref().and_then(Path::parent).unwrap_or(&self.settings.library))
             .set_file_name(format!("{}.{EXTENSION}", storage::clean_name(&s.name)));
         if let Some(path) = dialog.save_file() {
@@ -249,7 +249,7 @@ impl App {
     }
 
     pub fn ask_open(&mut self) {
-        let mut all = vec![EXTENSION];
+        let mut all = vec![EXTENSION, OLD_EXTENSION];
         all.extend(image_io::READABLE);
         let files = rfd::FileDialog::new()
             .add_filter("Drawings and pictures", &all)
@@ -443,7 +443,7 @@ impl App {
             Command::CopyAll => self.copy(ctx, true, false),
             Command::PasteInPlace => match self.clip.clone() {
                 Some(clip) => self.paste(clip, "Paste in place", false),
-                None => self.complain("Nothing was copied in DrawCraft yet."),
+                None => self.complain("Nothing was copied in SketchCraft yet."),
             },
             Command::Clear => self.edit(|s| s.editor.clear()),
             Command::FillColor => {
@@ -544,7 +544,7 @@ impl App {
                         self.paste_image(&image);
                     } else {
                         let [w, h] = image.resolution();
-                        if drawcraft_core::doc::check_size(w as u32, h as u32).is_ok() {
+                        if sketchcraft_core::doc::check_size(w as u32, h as u32).is_ok() {
                             self.add(Document::new(w as u32, h as u32, 72.0, None), "From clipboard".into());
                             self.paste_image(&image);
                         }
@@ -742,8 +742,7 @@ impl App {
     fn dropped(&mut self, ctx: &Context) {
         let files: Vec<_> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
         for path in files {
-            let is_drawing = path.extension().is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION));
-            if is_drawing || self.current.is_none() { self.open(&path) } else { self.place(&path) }
+            if format::is_drawing(&path) || self.current.is_none() { self.open(&path) } else { self.place(&path) }
         }
     }
 
@@ -778,8 +777,8 @@ impl App {
         self.show_dialog(&ctx);
         self.show_notices(&ctx);
         self.background(&ctx);
-        let title = self.session().map_or("DrawCraft".into(), |s| {
-            format!("{}{} – DrawCraft", s.name, if s.editor.is_modified() { " •" } else { "" })
+        let title = self.session().map_or("SketchCraft".into(), |s| {
+            format!("{}{} – SketchCraft", s.name, if s.editor.is_modified() { " •" } else { "" })
         });
         let known = Id::unique("window title");
         if ctx.data(|d| d.get_temp::<String>(known)).as_ref() != Some(&title) {

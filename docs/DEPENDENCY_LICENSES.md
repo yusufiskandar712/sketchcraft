@@ -1,6 +1,6 @@
 # Licenses of the libraries
 
-Made by `licenses.sh` from `cargo tree` for Windows. DrawCraft itself: MIT, see [LICENSE](../LICENSE).
+Made by `licenses.sh` from `cargo tree` for Windows. SketchCraft itself: MIT, see [LICENSE](../LICENSE).
 
 Every library offers a permissive license. Where the GPL is named, it is one of two choices, and we take the other one. The fonts in `epaint_default_fonts` (OFL and Ubuntu font license) are part of the program as a fallback.
 

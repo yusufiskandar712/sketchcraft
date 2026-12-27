@@ -696,32 +696,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
-name = "drawcraft"
-version = "0.1.0"
-dependencies = [
- "drawcraft-core",
- "eframe",
- "image",
- "rayon",
- "rfd",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "drawcraft-core"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "flate2",
- "image",
- "png",
- "rayon",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "ecolor"
 version = "0.38.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2517,6 +2491,32 @@ name = "siphasher"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cec46f711611ccc34f2e73b2c8a1ae785dc993c84467a374c7f9f70cc30acfb5"
+
+[[package]]
+name = "sketchcraft"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "image",
+ "rayon",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sketchcraft-core",
+]
+
+[[package]]
+name = "sketchcraft-core"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "image",
+ "png",
+ "rayon",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "skrifa"

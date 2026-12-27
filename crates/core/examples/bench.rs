@@ -1,17 +1,17 @@
-//! Measures the engine: `cargo run --release -p drawcraft-core --example bench`. Prints a table for
+//! Measures the engine: `cargo run --release -p sketchcraft-core --example bench`. Prints a table for
 //! docs/PERFORMANCE_BENCHMARKS.md. Each number is the middle one of several runs.
 
-use drawcraft_core::blend::Blend;
-use drawcraft_core::brush::Brush;
-use drawcraft_core::compose::{on_view, picture, view};
-use drawcraft_core::doc::Document;
-use drawcraft_core::edit::{Editor, Tool};
-use drawcraft_core::fill::{Paint, Search};
-use drawcraft_core::format;
-use drawcraft_core::geom::p2;
-use drawcraft_core::presets;
-use drawcraft_core::stroke::Sample;
-use drawcraft_core::warp::Quality;
+use sketchcraft_core::blend::Blend;
+use sketchcraft_core::brush::Brush;
+use sketchcraft_core::compose::{on_view, picture, view};
+use sketchcraft_core::doc::Document;
+use sketchcraft_core::edit::{Editor, Tool};
+use sketchcraft_core::fill::{Paint, Search};
+use sketchcraft_core::format;
+use sketchcraft_core::geom::p2;
+use sketchcraft_core::presets;
+use sketchcraft_core::stroke::Sample;
+use sketchcraft_core::warp::Quality;
 use std::hint::black_box;
 use std::time::Instant;
 

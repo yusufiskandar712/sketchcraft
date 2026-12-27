@@ -1,4 +1,6 @@
-# The `.drawcraft` file, version 1
+# The `.sketchcraft` file, version 1
+
+The program was called DrawCraft at first. That is why the file starts with `DRAWCRFT`. Files that end in `.drawcraft` are the same and can be opened too.
 
 All numbers are little-endian.
 

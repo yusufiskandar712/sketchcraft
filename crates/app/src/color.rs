@@ -5,8 +5,8 @@ use crate::icons::Icon;
 use crate::settings::Swatches;
 use crate::theme;
 use crate::widgets::{Bar, color32, hint, icon_button_sized, swatch};
-use drawcraft_core::color::{Harmony, Hsv, hex, parse_hex};
 use eframe::egui::{self, Color32, Id, Mesh, Pos2, Rect, Role, Sense, Shape, Stroke, Ui, WidgetInfo, pos2, vec2};
+use sketchcraft_core::color::{Harmony, Hsv, hex, parse_hex};
 use std::f32::consts::TAU;
 
 fn ring_and_square(ui: &mut Ui, color: &mut Hsv, size: f32) -> bool {

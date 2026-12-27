@@ -23,7 +23,7 @@ debug = false
 opt-level = 2
 
 # Pixel loops are unusable without optimization, also in tests.
-[profile.dev.package.drawcraft-core]
+[profile.dev.package.sketchcraft-core]
 opt-level = 3
 
 [profile.release]

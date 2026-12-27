@@ -7,13 +7,13 @@ use crate::settings::Fingers;
 use crate::theme;
 use crate::tools::{Drag, FillKind, Held, Point, Tool, knob, selection_line, shape_line};
 use crate::widgets::color32;
-use drawcraft_core::geom::{IRect, P2, p2};
-use drawcraft_core::precision::GridKind;
-use drawcraft_core::shapes::Shape as Form;
 use eframe::egui::{
     self, Align2, Color32, CursorIcon, Event, Id, Key, Mesh, Modifiers, MouseWheelUnit, Painter, PointerButton, Pos2,
     Rect, Role, Sense, Shape, Stroke, StrokeKind, TouchPhase, Ui, Vec2, WidgetInfo, pos2, vec2,
 };
+use sketchcraft_core::geom::{IRect, P2, p2};
+use sketchcraft_core::precision::GridKind;
+use sketchcraft_core::shapes::Shape as Form;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -688,7 +688,7 @@ pub fn hold_names(tool: Tool) -> [&'static str; 2] {
 }
 
 /// Lines from one side of the canvas to the other. None if they would be too close to see.
-fn grid_lines(grid: &drawcraft_core::precision::Grid, doc: IRect, f: Frame) -> Vec<(P2, P2)> {
+fn grid_lines(grid: &sketchcraft_core::precision::Grid, doc: IRect, f: Frame) -> Vec<(P2, P2)> {
     let mut step = grid.spacing.max(1.0);
     while step * f.scale() < 6.0 {
         step *= 2.0;
@@ -761,7 +761,7 @@ fn ants(painter: &Painter, outline: &[Vec<P2>], f: Frame, phase: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use drawcraft_core::precision::Grid;
+    use sketchcraft_core::precision::Grid;
 
     #[test]
     fn grid_lines_go_through_the_points_things_snap_to() {

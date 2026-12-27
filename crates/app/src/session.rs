@@ -1,15 +1,15 @@
 //! An open drawing: the editor, where one looks at it, and the pictures of it on the graphics card.
 
-use drawcraft_core::compose::{MAX_LEVEL, VIEW, VIEW_FULL, on_view, thumbnail, view, view_rect};
-use drawcraft_core::doc::{Content, Document, Layer, LayerId, Props};
-use drawcraft_core::edit::Editor;
-use drawcraft_core::geom::{IRect, P2, p2};
-use drawcraft_core::mask::Mask;
 use eframe::egui::{
     self, Color32, ColorImage, Context, Mesh, Painter, Pos2, Rect, Shape, TextureFilter, TextureHandle, TextureOptions,
     pos2,
 };
 use rayon::prelude::*;
+use sketchcraft_core::compose::{MAX_LEVEL, VIEW, VIEW_FULL, on_view, thumbnail, view, view_rect};
+use sketchcraft_core::doc::{Content, Document, Layer, LayerId, Props};
+use sketchcraft_core::edit::Editor;
+use sketchcraft_core::geom::{IRect, P2, p2};
+use sketchcraft_core::mask::Mask;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -269,13 +269,13 @@ impl Session {
             let picture = load(thumbnail(doc, Some(&[plain]), 64));
             let mask = l.mask.as_ref().map(|m| {
                 // The mask of a white layer.
-                let mut white = drawcraft_core::tiles::Pixels::default();
-                white.update(drawcraft_core::tiles::keys_in(doc.rect()), |k, t| {
-                    let r = drawcraft_core::tiles::tile_rect(k).intersect(doc.rect());
+                let mut white = sketchcraft_core::tiles::Pixels::default();
+                white.update(sketchcraft_core::tiles::keys_in(doc.rect()), |k, t| {
+                    let r = sketchcraft_core::tiles::tile_rect(k).intersect(doc.rect());
                     for y in r.y0..r.y1 {
                         for x in r.x0..r.x1 {
                             let v = m.tiles.px(x, y) as u16 * 257;
-                            t[drawcraft_core::tiles::at(x, y)] = [v, v, v, 65535];
+                            t[sketchcraft_core::tiles::at(x, y)] = [v, v, v, 65535];
                         }
                     }
                 });

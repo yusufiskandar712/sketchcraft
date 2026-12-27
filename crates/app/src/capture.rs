@@ -7,18 +7,18 @@ use crate::dialogs::Dialog;
 use crate::settings::{Dock, Settings};
 use crate::theme::Look;
 use crate::tools::{SelectKind, Tool};
-use drawcraft_core::blend::Blend;
-use drawcraft_core::edit::{Editor, Tool as Kind};
-use drawcraft_core::fill::{GradientKind, Paint};
-use drawcraft_core::geom::{P2, p2};
-use drawcraft_core::precision::{GridKind, SymmetryKind};
-use drawcraft_core::presets;
-use drawcraft_core::raster;
-use drawcraft_core::shapes::Shape;
-use drawcraft_core::stroke::Sample;
 use eframe::egui::{
     self, ColorImage, Context, Event, Modifiers, PointerButton, Pos2, ScreenshotCallback, ViewportCommand, vec2,
 };
+use sketchcraft_core::blend::Blend;
+use sketchcraft_core::edit::{Editor, Tool as Kind};
+use sketchcraft_core::fill::{GradientKind, Paint};
+use sketchcraft_core::geom::{P2, p2};
+use sketchcraft_core::precision::{GridKind, SymmetryKind};
+use sketchcraft_core::presets;
+use sketchcraft_core::raster;
+use sketchcraft_core::shapes::Shape;
+use sketchcraft_core::stroke::Sample;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -61,7 +61,7 @@ fn scenes() -> Vec<Scene> {
             landscape(&mut s.editor);
             s.name = "Evening lake".into();
             a.settings.docks = vec![Dock::Color, Dock::Layers];
-            a.color = drawcraft_core::color::Hsv { h: 0.07, s: 0.72, v: 0.93 };
+            a.color = sketchcraft_core::color::Hsv { h: 0.07, s: 0.72, v: 0.93 };
             a.refresh();
         }),
         ("04-brush-editor", |a, _| {
@@ -83,7 +83,7 @@ fn scenes() -> Vec<Scene> {
             a.choose_tool(Tool::Select);
             let line = Shape::Ellipse.line(p2(500.0, 250.0), p2(1100.0, 700.0), 5, 0.0);
             let mask = raster::fill(1600, 1000, &[line], true);
-            a.edit(|s| s.editor.select("Select", mask, drawcraft_core::mask::Combine::Replace));
+            a.edit(|s| s.editor.select("Select", mask, sketchcraft_core::mask::Combine::Replace));
         }),
         ("07-transform", |a, _| {
             a.edit(|s| s.editor.deselect());
@@ -141,7 +141,7 @@ fn scenes() -> Vec<Scene> {
             let s = a.session_mut().unwrap();
             s.name = "Symmetry study".into();
             pattern(&mut s.editor);
-            let path = a.settings.library.join("Symmetry study.drawcraft");
+            let path = a.settings.library.join("Symmetry study.sketchcraft");
             crate::storage::write_drawing(a.session().unwrap().editor.doc(), &path).unwrap();
             a.show(None);
             a.refresh();
